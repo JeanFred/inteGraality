@@ -1,0 +1,16 @@
+integraality/tests/test_dashboard_registry.py
+  h_bc010f8da910ff 22,35-36,1894,1993,2025
+integraality/templates/base.html
+  h_bc010f8da910ff 192-209
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c5b04eac65ab2622ede8cc17f79254ac2a7af1fe",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

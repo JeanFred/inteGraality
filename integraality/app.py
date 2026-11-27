@@ -4,7 +4,7 @@
 import os
 import threading
 import traceback
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from urllib.parse import quote
 
 import pywikibot
@@ -20,6 +20,15 @@ from flask import (
 from redis import StrictRedis
 
 from .cache import RedisCache, redis_host
+from .compare_formatter import (
+    build_comparison,
+    column_label,
+    count_table_html,
+    count_table_wikitext,
+    coverage_delta_table_html,
+    coverage_table_html,
+    coverage_table_wikitext,
+)
 from .dashboard_registry import (
     CHRONIC_FAILURE_THRESHOLD,
     DashboardRegistry,
@@ -27,6 +36,7 @@ from .dashboard_registry import (
     grouping_counts_to_no_group,
 )
 from .label_resolver import LabelResolver, is_entity_id, warm_label_cache
+from .line import NoGroupGrouping, TotalsGrouping
 from .pages_processor import (
     PagesProcessor,
     ProcessingException,
@@ -187,6 +197,16 @@ _ENGINE_SHORT_NAMES = {
 def engine_short_name_filter(name):
     """Shorten a stored engine name for compact display in the runs table."""
     return _ENGINE_SHORT_NAMES.get(name, name or "")
+
+
+@app.template_filter("column_label")
+def column_label_filter(ck, labels=None):
+    return column_label(ck, labels)
+
+
+@app.template_filter("column_label_with_id")
+def column_label_with_id_filter(ck, labels=None):
+    return column_label(ck, labels, include_id=True)
 
 
 def _iso_utc(value):
@@ -489,6 +509,184 @@ def dashboard():
         runs_table_cap=RUNS_TABLE_CAP,
         runs_strip_cap=RUNS_STRIP_CAP,
     )
+
+
+def _collect_compare_label_ids(cmp, latest_config):
+    """Collect P/Q ids to resolve for the /compare page."""
+    ids = _config_label_ids(latest_config)
+    for gk in cmp["groupings"]:
+        if gk and is_entity_id(gk):
+            ids.add(gk)
+    for ck in cmp["columns"]:
+        for part in ck.split("/"):
+            if is_entity_id(part):
+                ids.add(part)
+            elif part.startswith("S") and part[1:].isdigit():
+                ids.add("P" + part[1:])
+    return ids
+
+
+def _apply_compare_filters(cmp, include_totals, include_no_group, selected_columns):
+    """Return (cmp_filtered, active_columns) after applying row/column filters.
+
+    Empty selected_columns means "no filter applied yet" (all columns shown),
+    matching the initial form state. A non-empty list is treated as an allow-list.
+    """
+    filtered_groupings = [
+        gk
+        for gk in cmp["groupings"]
+        if not (gk == TotalsGrouping.MARKER and not include_totals)
+        and not (gk == NoGroupGrouping.MARKER and not include_no_group)
+    ]
+    cmp_filtered = {**cmp, "groupings": filtered_groupings}
+    active_columns = (
+        [c for c in cmp["columns"] if c in selected_columns]
+        if selected_columns
+        else cmp["columns"]
+    )
+    return cmp_filtered, active_columns
+
+
+@app.route("/compare")
+def compare():
+    site_hostname = request.args.get("wiki")
+    page_title = request.args.get("page")
+    before_date = request.args.get("before", "")
+    after_date = request.args.get("after", "")
+    submitted = bool(before_date and after_date)
+    include_totals = "include_totals" in request.args or not submitted
+    include_no_group = "include_no_group" in request.args or not submitted
+    selected_columns = request.args.getlist("columns")
+
+    with DashboardRegistry() as registry:
+        identity = registry.get_dashboard(site_hostname, page_title)
+        if identity is None:
+            return render_template("page_not_found.html", title="Dashboard"), 404
+
+        earliest_date = registry.get_earliest_successful_run_date(
+            site_hostname, page_title
+        )
+
+        ctx = {
+            "dashboard": identity,
+            "earliest_date": earliest_date,
+            "before_date": before_date,
+            "after_date": after_date,
+        }
+
+        if not submitted:
+            return render_template("compare.html", error=None, result=None, **ctx)
+
+        try:
+            date.fromisoformat(before_date)
+            date.fromisoformat(after_date)
+        except ValueError:
+            return render_template(
+                "compare.html",
+                error="Invalid date format.",
+                result=None,
+                **ctx,
+            )
+
+        if after_date <= before_date:
+            return render_template(
+                "compare.html",
+                error="'After' date must be later than 'Before' date.",
+                result=None,
+                **ctx,
+            )
+
+        run_before = registry.get_run_on_or_before(
+            site_hostname, page_title, before_date
+        )
+        run_after = registry.get_run_on_or_before(site_hostname, page_title, after_date)
+
+        if run_before is None:
+            return render_template(
+                "compare.html",
+                error=f"No successful run found on or before {before_date}."
+                + (f" Earliest available: {earliest_date}." if earliest_date else ""),
+                result=None,
+                **ctx,
+            )
+        if run_after is None:
+            return render_template(
+                "compare.html",
+                error=f"No successful run found on or before {after_date}."
+                + (f" Earliest available: {earliest_date}." if earliest_date else ""),
+                result=None,
+                **ctx,
+            )
+
+        before_cells = registry.fetch_run_cells(run_before["run_id"])
+        after_cells = registry.fetch_run_cells(run_after["run_id"])
+        latest_config = registry.get_latest_configuration(site_hostname, page_title)
+
+    cmp = build_comparison(before_cells, after_cells)
+    actual_before = run_before["finished_at"].strftime("%Y-%m-%d")
+    actual_after = run_after["finished_at"].strftime("%Y-%m-%d")
+
+    cmp_filtered, active_columns = _apply_compare_filters(
+        cmp, include_totals, include_no_group, selected_columns
+    )
+
+    cfg = (latest_config or {}).get("config") or {}
+    grouping_property = cfg.get("grouping_property")
+    labels = _resolve_labels(_collect_compare_label_ids(cmp, latest_config))
+    grouping_label = labels.get(grouping_property) if grouping_property else None
+
+    view_mode = request.args.get("view", "side-by-side")
+
+    result = {
+        "actual_before": actual_before,
+        "actual_after": actual_after,
+        "count_html": count_table_html(
+            cmp_filtered,
+            actual_before,
+            actual_after,
+            labels=labels,
+            grouping_label=grouping_label,
+        ),
+        "coverage_html": coverage_table_html(
+            cmp_filtered,
+            actual_before,
+            actual_after,
+            columns=active_columns,
+            labels=labels,
+            grouping_label=grouping_label,
+        ),
+        "coverage_delta_html": coverage_delta_table_html(
+            cmp_filtered,
+            actual_before,
+            actual_after,
+            columns=active_columns,
+            labels=labels,
+            grouping_label=grouping_label,
+        ),
+        "count_wikitext": count_table_wikitext(
+            cmp_filtered,
+            actual_before,
+            actual_after,
+            grouping_label=grouping_label,
+        ),
+        "coverage_wikitext": coverage_table_wikitext(
+            cmp_filtered,
+            actual_before,
+            actual_after,
+            columns=active_columns,
+            grouping_label=grouping_label,
+        ),
+        "all_columns": cmp["columns"],
+        "active_columns": active_columns,
+        "no_cells_before": len(before_cells) == 0,
+        "no_cells_after": len(after_cells) == 0,
+        "include_totals": include_totals,
+        "include_no_group": include_no_group,
+        "labels": labels,
+        "view_mode": view_mode,
+    }
+
+    return render_template("compare.html", error=None, result=result, **ctx)
 
 
 @app.route("/update")

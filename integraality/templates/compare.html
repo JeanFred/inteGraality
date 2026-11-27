@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+{#
+  /compare: before/after comparison report for one dashboard.
+  Shows an HTML preview of both tables plus wikitext textareas to copy.
+  View toggle and filters work client-side (no page reload).
+#}
+{% block content %}
+    <p>
+        <a href="{{ url_for('dashboard', wiki=dashboard.site_hostname, page=dashboard.page_title) }}">&larr; {{
+                dashboard.page_title
+            }}</a>
+    </p>
+
+    {% set title_parent, title_sep, title_leaf = dashboard.page_title.rpartition('/') %}
+    <h1>
+        {%- if title_sep %}<span class="text-muted fw-normal">{{ title_parent }}{{ title_sep }}</span>{% endif -%}
+        {{ title_leaf }}
+        <small class="text-muted">— Compare snapshots</small>
+    </h1>
+
+    {# ---- Date form (this one does reload — changing dates needs new data) ---- #}
+    <form class="row g-2 align-items-end mb-4" method="get" action="{{ url_for('compare') }}">
+        <input type="hidden" name="wiki" value="{{ dashboard.site_hostname }}">
+        <input type="hidden" name="page" value="{{ dashboard.page_title }}">
+        <div class="col-auto">
+            <label for="cmp-before" class="form-label">Before</label>
+            <input
+                type="date"
+                id="cmp-before"
+                name="before"
+                class="form-control form-control-sm"
+                value="{{ before_date }}"
+                {% if earliest_date %}min="{{ earliest_date }}"{% endif %}
+                data-daterange-before
+                required
+            >
+        </div>
+        <div class="col-auto">
+            <label for="cmp-after" class="form-label">After</label>
+            <input
+                type="date"
+                id="cmp-after"
+                name="after"
+                class="form-control form-control-sm"
+                value="{{ after_date }}"
+                {% if earliest_date %}min="{{ earliest_date }}"{% endif %}
+                data-daterange-after
+                required
+            >
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-sm btn-primary" id="cmp-submit" data-daterange-submit>Compare</button>
+        </div>
+    </form>
+
+    {# ---- Error state ---- #}
+    {% if error %}
+        <div class="alert alert-warning">{{ error }}</div>
+    {% endif %}
+
+    {# ---- Results ---- #}
+    {% if result %}
+        {% if result.actual_before != before_date or result.actual_after != after_date %}
+            <p class="text-muted small">
+                Requested: {{ before_date }} / {{ after_date }}. Using runs from: <strong>{{
+                    result.actual_before
+                }}</strong> / <strong>{{ result.actual_after }}</strong>.
+            </p>
+        {% endif %}
+
+        {% if result.no_cells_before or result.no_cells_after %}
+            <div class="alert alert-warning">
+                {% if result.no_cells_before and result.no_cells_after %}
+                    Cell-level data is unavailable for both runs (pre-backfill). Tables will be empty.
+                {% elif result.no_cells_before %}
+                    Cell-level data is unavailable for the <strong>before</strong> run ({{ result.actual_before }},
+                    pre-backfill).
+                {% else %}
+                    Cell-level data is unavailable for the <strong>after</strong> run ({{ result.actual_after }},
+                    pre-backfill).
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {# ---- Quick nav ---- #}
+        <nav class="mb-3 small">
+            Jump to: <a href="#item-counts">Item counts</a> · <a href="#coverage">Property coverage</a>
+        </nav>
+
+        {# ---- Filter form ---- #}
+        <form class="card card-body mb-4 p-3" method="get" action="{{ url_for('compare') }}">
+            <input type="hidden" name="wiki" value="{{ dashboard.site_hostname }}">
+            <input type="hidden" name="page" value="{{ dashboard.page_title }}">
+            <input type="hidden" name="before" value="{{ before_date }}">
+            <input type="hidden" name="after" value="{{ after_date }}">
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <strong class="d-block mb-1">Columns</strong>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for col in result.all_columns %}
+                            <div class="form-check form-check-inline">
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    name="columns"
+                                    value="{{ col }}"
+                                    id="col-{{ loop.index }}"
+                                    {% if col in result.active_columns %}checked{% endif %}
+                                >
+                                <label class="form-check-label" for="col-{{ loop.index }}" title="{{ col }}">
+                                    {{ col | column_label_with_id(result.labels) }}
+                                </label>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <strong class="d-block mb-1">Rows</strong>
+                    <div class="form-check">
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            name="include_totals"
+                            value="1"
+                            id="inc-totals"
+                            {% if result.include_totals %}checked{% endif %}
+                        >
+                        <label class="form-check-label" for="inc-totals">Include totals row</label>
+                    </div>
+                    <div class="form-check">
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            name="include_no_group"
+                            value="1"
+                            id="inc-nogroup"
+                            {% if result.include_no_group %}checked{% endif %}
+                        >
+                        <label class="form-check-label" for="inc-nogroup">Include no-grouping row</label>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-2">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Apply filters</button>
+            </div>
+        </form>
+
+        {# ---- Count table ---- #}
+        <h2 id="item-counts">Item counts</h2>
+        <div class="table-responsive mb-2">
+            {{ result.count_html | safe }}
+        </div>
+        <details class="mb-4">
+            <summary class="text-muted small">Count table wikitext</summary>
+            <div class="mt-2 position-relative">
+                <textarea class="form-control font-monospace" rows="10" readonly id="wt-count"
+                >{{ result.count_wikitext }}</textarea>
+                <button
+                    class="btn btn-sm btn-outline-secondary position-absolute top-0 end-0 m-1"
+                    onclick="copyWikitext('wt-count', this)"
+                >
+                    Copy
+                </button>
+            </div>
+        </details>
+
+        {# ---- Coverage table ---- #}
+        <h2 id="coverage">Property coverage</h2>
+
+        {# View toggle — client-side, no reload #}
+        <div class="btn-group btn-group-sm mb-2" role="group" aria-label="View mode">
+            <button
+                type="button"
+                class="btn btn-outline-secondary active"
+                id="view-sidebyside"
+                onclick="setView('sidebyside')"
+            >
+                Before / After
+            </button>
+            <button type="button" class="btn btn-outline-secondary" id="view-delta" onclick="setView('delta')">
+                Delta only
+            </button>
+        </div>
+
+        <p class="text-muted small" id="view-hint-sidebyside">
+            Before values in italic.
+        </p>
+        <p class="text-muted small" id="view-hint-delta" style="display: none">
+            Shows coverage change. Green = improvement, red = regression. Hover for before → after.
+        </p>
+
+        {# Both tables rendered, JS toggles visibility #}
+        <div class="table-responsive mb-2" id="table-sidebyside">
+            {{ result.coverage_html | safe }}
+        </div>
+        <div class="table-responsive mb-2" id="table-delta" style="display: none">
+            {{ result.coverage_delta_html | safe }}
+        </div>
+
+        <details class="mb-4">
+            <summary class="text-muted small">Coverage table wikitext</summary>
+            <div class="mt-2 position-relative">
+                <textarea class="form-control font-monospace" rows="15" readonly id="wt-coverage"
+                >{{ result.coverage_wikitext }}</textarea>
+                <button
+                    class="btn btn-sm btn-outline-secondary position-absolute top-0 end-0 m-1"
+                    onclick="copyWikitext('wt-coverage', this)"
+                >
+                    Copy
+                </button>
+            </div>
+        </details>
+
+        <script>
+            function setView(mode) {
+                var isSideBySide = (mode === 'sidebyside');
+                document.getElementById('table-sidebyside').style.display = isSideBySide ? '' : 'none';
+                document.getElementById('table-delta').style.display = isSideBySide ? 'none' : '';
+                document.getElementById('view-hint-sidebyside').style.display = isSideBySide ? '' : 'none';
+                document.getElementById('view-hint-delta').style.display = isSideBySide ? 'none' : '';
+                document.getElementById('view-sidebyside').classList.toggle('active', isSideBySide);
+                document.getElementById('view-delta').classList.toggle('active', !isSideBySide);
+            }
+
+            function copyWikitext(id, btn) {
+                var ta = document.getElementById(id);
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(ta.value).then(function () {
+                        btn.textContent = "Copied!";
+                        setTimeout(function () { btn.textContent = "Copy"; }, 2000);
+                    });
+                } else {
+                    ta.select();
+                    document.execCommand("copy");
+                    btn.textContent = "Copied!";
+                    setTimeout(function () { btn.textContent = "Copy"; }, 2000);
+                }
+            }
+        </script>
+    {% endif %}
+{% endblock %}

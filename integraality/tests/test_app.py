@@ -8,7 +8,13 @@ from typing import cast
 from unittest.mock import patch
 
 from .. import column
-from ..app import RUNS_STRIP_CAP, RUNS_TABLE_CAP, app
+from ..app import (
+    RUNS_STRIP_CAP,
+    RUNS_TABLE_CAP,
+    _apply_compare_filters,
+    _collect_compare_label_ids,
+    app,
+)
 from ..dashboard_registry import DashboardRegistry
 from ..pages_processor import ProcessingException, TransientServerException
 from ..sparql_utils import QueryException, QueryTimeoutException
@@ -2051,3 +2057,159 @@ class QueriesTests(PagesProcessorTests):
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.content_type, "application/json")
         self.assertEqual(response.get_json(), {"error": "maxlag"})
+
+
+class CompareTests(AppTests):
+    def setUp(self):
+        super().setUp()
+        patcher = patch("integraality.app.DashboardRegistry", autospec=True)
+        self.mock_registry_cls = patcher.start()
+        self.addCleanup(patcher.stop)
+        self.mock_registry = self.mock_registry_cls.return_value.__enter__.return_value
+        self.mock_registry.get_dashboard.return_value = {
+            "page_url": "https://www.wikidata.org/wiki/Wikidata:Test",
+            "page_title": "Wikidata:Test",
+            "namespace_canonical": "Project",
+            "namespace_localized": "Wikidata",
+            "root_page": "Test",
+            "site_hostname": "www.wikidata.org",
+            "site_name": "Wikidata",
+        }
+        self.mock_registry.get_earliest_successful_run_date.return_value = None
+        self.mock_registry.get_latest_configuration.return_value = None
+        labels_patcher = patch("integraality.app._resolve_labels", return_value={})
+        labels_patcher.start()
+        self.addCleanup(labels_patcher.stop)
+
+    def _url(self, **params):
+        base = "/compare?wiki=www.wikidata.org&page=Wikidata:Test"
+        for k, v in params.items():
+            base += f"&{k}={v}"
+        return base
+
+    def test_empty_form_renders_200(self):
+        response = self.app.get("/compare?wiki=www.wikidata.org&page=Wikidata:Test")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Compare snapshots", response.data)
+
+    def test_dashboard_not_found_returns_404(self):
+        self.mock_registry.get_dashboard.return_value = None
+        response = self.app.get("/compare?wiki=www.wikidata.org&page=Missing")
+        self.assertEqual(response.status_code, 404)
+
+    def test_inverted_dates_returns_error(self):
+        response = self.app.get(self._url(before="2021-05-18", after="2021-05-03"))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"later than", response.data)
+
+    def test_equal_dates_returns_error(self):
+        response = self.app.get(self._url(before="2021-05-03", after="2021-05-03"))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"later than", response.data)
+
+    def test_no_run_before_date_returns_error(self):
+        self.mock_registry.get_run_on_or_before.return_value = None
+        response = self.app.get(self._url(before="2020-01-01", after="2021-05-03"))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"No successful run", response.data)
+
+    def test_invalid_date_format_returns_error(self):
+        response = self.app.get(self._url(before="not-a-date", after="2021-05-03"))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Invalid date", response.data)
+
+    def test_valid_comparison_renders_tables(self):
+        run = {
+            "run_id": 1,
+            "finished_at": datetime(2021, 5, 3, 12, 0, 0),
+            "entity_total": 500,
+        }
+        self.mock_registry.get_run_on_or_before.return_value = run
+        self.mock_registry.fetch_run_cells.return_value = [
+            {"grouping_key": "Q183", "column_key": "P18", "count": 100, "total": 500},
+        ]
+        response = self.app.get(self._url(before="2021-05-03", after="2021-11-01"))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Item counts", response.data)
+        self.assertIn(b"Property coverage", response.data)
+
+    def test_pre_backfill_empty_cells_shows_warning(self):
+        run = {
+            "run_id": 1,
+            "finished_at": datetime(2021, 5, 3, 12, 0, 0),
+            "entity_total": 500,
+        }
+        self.mock_registry.get_run_on_or_before.return_value = run
+        self.mock_registry.fetch_run_cells.return_value = []
+        response = self.app.get(self._url(before="2021-05-03", after="2021-11-01"))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"pre-backfill", response.data)
+
+    @patch("integraality.app.coverage_table_wikitext", return_value="")
+    def test_column_filter_limits_active_columns(self, mock_coverage_wt):
+        run = {
+            "run_id": 1,
+            "finished_at": datetime(2021, 5, 3, 12, 0, 0),
+            "entity_total": 500,
+        }
+        self.mock_registry.get_run_on_or_before.return_value = run
+        self.mock_registry.fetch_run_cells.return_value = [
+            {"grouping_key": "Q183", "column_key": "P18", "count": 100, "total": 500},
+            {"grouping_key": "Q183", "column_key": "P625", "count": 200, "total": 500},
+        ]
+        response = self.app.get(
+            self._url(before="2021-05-03", after="2021-11-01") + "&columns=P18"
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(mock_coverage_wt.call_args.kwargs["columns"], ["P18"])
+
+
+class ApplyCompareFiltersTest(unittest.TestCase):
+    def setUp(self):
+        self.cmp = {
+            "groupings": ["Q183", "Q38"],
+            "columns": ["P18", "P625"],
+            "before": {},
+            "after": {},
+            "before_counts": {},
+            "after_counts": {},
+        }
+
+    def test_no_filter_returns_all_columns(self):
+        _, active = _apply_compare_filters(self.cmp, True, True, [])
+        self.assertEqual(active, ["P18", "P625"])
+
+    def test_column_filter_limits_active_columns(self):
+        _, active = _apply_compare_filters(self.cmp, True, True, ["P18"])
+        self.assertEqual(active, ["P18"])
+
+    def test_unknown_selected_column_ignored(self):
+        _, active = _apply_compare_filters(self.cmp, True, True, ["P999"])
+        self.assertEqual(active, [])
+
+
+class CollectCompareLabelIdsTest(unittest.TestCase):
+    def _cmp(self, groupings, columns):
+        return {"groupings": groupings, "columns": columns}
+
+    def test_q_id_grouping_collected(self):
+        ids = _collect_compare_label_ids(self._cmp(["Q183"], []), None)
+        self.assertIn("Q183", ids)
+
+    def test_non_entity_grouping_ignored(self):
+        ids = _collect_compare_label_ids(self._cmp(["2020"], []), None)
+        self.assertNotIn("2020", ids)
+
+    def test_p_id_column_collected(self):
+        ids = _collect_compare_label_ids(self._cmp([], ["P18"]), None)
+        self.assertIn("P18", ids)
+
+    def test_reference_s_prefix_converted_to_p(self):
+        # S248 in a column key means "ref: P248" — the P-id must be resolved.
+        ids = _collect_compare_label_ids(self._cmp([], ["P18/S248"]), None)
+        self.assertIn("P248", ids)
+
+    def test_s_bang_not_collected(self):
+        # S! / S* are sentinels, not entity ids.
+        ids = _collect_compare_label_ids(self._cmp([], ["P18/S!"]), None)
+        self.assertNotIn("S!", ids)

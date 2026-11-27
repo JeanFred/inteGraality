@@ -673,6 +673,40 @@
         <h2>Runs per month <small class="text-muted">(OK / failed)</small></h2>
         <div class="chart-box"><canvas id="monthly-runs-chart"></canvas></div>
 
+        <!-- Compare two snapshots form -->
+        <h2>Compare two snapshots</h2>
+        <form class="row g-2 align-items-end mb-3" method="get" action="{{ url_for('compare') }}">
+            <input type="hidden" name="wiki" value="{{ dashboard.site_hostname }}">
+            <input type="hidden" name="page" value="{{ dashboard.page_title }}">
+            <div class="col-auto">
+                <label for="compare-before" class="form-label">Before</label>
+                <input
+                    type="date"
+                    id="compare-before"
+                    name="before"
+                    class="form-control form-control-sm"
+                    data-daterange-before
+                    required
+                >
+            </div>
+            <div class="col-auto">
+                <label for="compare-after" class="form-label">After</label>
+                <input
+                    type="date"
+                    id="compare-after"
+                    name="after"
+                    class="form-control form-control-sm"
+                    data-daterange-after
+                    required
+                >
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-sm btn-outline-primary" id="compare-submit" data-daterange-submit>
+                    Compare
+                </button>
+            </div>
+        </form>
+
         <!-- Recent runs (source of truth; newest first). Capped to the most recent
      runs_table_cap rows to bound DOM; charts + strip above use the full history. -->
         {% set capped = health.total > runs_table_cap %}

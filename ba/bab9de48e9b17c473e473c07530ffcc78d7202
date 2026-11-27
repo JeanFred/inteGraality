@@ -1,0 +1,20 @@
+integraality/dashboard_registry.py
+  h_bc010f8da910ff 1653-1707
+integraality/tests/test_dashboard_registry.py
+  h_bc010f8da910ff 2056-2057,2059-2081,2083-2099,2101-2115
+integraality/compare_formatter.py
+  h_bc010f8da910ff 1-408
+integraality/tests/test_compare_formatter.py
+  h_bc010f8da910ff 1-294
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "babab9de48e9b17c473e473c07530ffcc78d7202",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

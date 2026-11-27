@@ -1650,6 +1650,57 @@ class DashboardRegistry:
             cur.execute(sql, tuple(params))
             return [row["root_page"] for row in cur.fetchall()]
 
+    def get_run_on_or_before(self, site_hostname, page_title, date_str):
+        """Return the latest successful run on or before date_str (YYYY-MM-DD), or None."""
+        sql = """\
+            SELECT r.id AS run_id, r.finished_at AS finished_at,
+                   r.entity_total AS entity_total
+            FROM dashboard_runs AS r
+            JOIN dashboards AS d ON d.id = r.dashboard_id
+            JOIN pages AS p ON p.id = d.page_pk
+            JOIN wikis AS w ON w.id = r.wiki_id
+            WHERE w.hostname = %s AND p.page_title = %s
+              AND r.status = 'OK'
+              AND DATE(r.finished_at) <= %s
+            ORDER BY r.finished_at DESC, r.id DESC
+            LIMIT 1
+        """
+        with self.conn.cursor() as cur:
+            cur.execute(sql, (site_hostname, page_title, date_str))
+            return cur.fetchone()
+
+    def fetch_run_cells(self, run_id):
+        """Return all dashboard_run_cells rows for a run as a list of dicts."""
+        sql = """\
+            SELECT grouping_key, column_key, count, total
+            FROM dashboard_run_cells
+            WHERE run_id = %s
+        """
+        with self.conn.cursor() as cur:
+            cur.execute(sql, (run_id,))
+            return cur.fetchall()
+
+    def get_earliest_successful_run_date(self, site_hostname, page_title):
+        """Return the date of the earliest successful run, or None.
+
+        PyMySQL maps SQL DATE columns to datetime.date objects.
+        """
+        sql = """\
+            SELECT DATE(r.finished_at) AS run_date
+            FROM dashboard_runs AS r
+            JOIN dashboards AS d ON d.id = r.dashboard_id
+            JOIN pages AS p ON p.id = d.page_pk
+            JOIN wikis AS w ON w.id = r.wiki_id
+            WHERE w.hostname = %s AND p.page_title = %s
+              AND r.status = 'OK'
+            ORDER BY r.finished_at ASC, r.id ASC
+            LIMIT 1
+        """
+        with self.conn.cursor() as cur:
+            cur.execute(sql, (site_hostname, page_title))
+            row = cur.fetchone()
+        return row["run_date"] if row else None
+
     def list_all_label_ids(self):
         """Return the set of all P/Q ids referenced across all dashboard configs."""
         sql = """\

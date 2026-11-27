@@ -1,7 +1,7 @@
 """Tests for dashboard_registry module."""
 
 import unittest
-from datetime import datetime
+from datetime import date, datetime
 from unittest.mock import MagicMock, patch
 
 from ..dashboard_registry import (
@@ -2053,3 +2053,55 @@ class ListAllLabelIdsTest(_RegistryTestBase):
         self.mock_cursor.fetchall.side_effect = [[], []]
         result = self.registry.list_all_label_ids()
         self.assertEqual(result, set())
+
+
+class GetRunOnOrBeforeTest(_RegistryTestBase):
+    def test_returns_row_when_found(self):
+        row = {
+            "run_id": 42,
+            "finished_at": datetime(2021, 5, 3, 12, 0, 0),
+            "entity_total": 500,
+        }
+        self.mock_cursor.fetchone.return_value = row
+        result = self.registry.get_run_on_or_before(
+            "www.wikidata.org", "Wikidata:Test", "2021-05-03"
+        )
+        self.assertEqual(result, row)
+
+    def test_returns_none_when_no_run(self):
+        self.mock_cursor.fetchone.return_value = None
+        result = self.registry.get_run_on_or_before(
+            "www.wikidata.org", "Wikidata:Test", "2020-01-01"
+        )
+        self.assertIsNone(result)
+
+
+class FetchRunCellsTest(_RegistryTestBase):
+    def test_returns_rows(self):
+        rows = [
+            {"grouping_key": "Q183", "column_key": "P18", "count": 100, "total": 500},
+        ]
+        self.mock_cursor.fetchall.return_value = rows
+        result = self.registry.fetch_run_cells(99)
+        self.assertEqual(result, rows)
+
+    def test_empty_run_returns_empty_list(self):
+        self.mock_cursor.fetchall.return_value = []
+        result = self.registry.fetch_run_cells(99)
+        self.assertEqual(result, [])
+
+
+class GetEarliestSuccessfulRunDateTest(_RegistryTestBase):
+    def test_returns_date_object(self):
+        self.mock_cursor.fetchone.return_value = {"run_date": date(2021, 5, 3)}
+        result = self.registry.get_earliest_successful_run_date(
+            "www.wikidata.org", "Wikidata:Test"
+        )
+        self.assertEqual(result, date(2021, 5, 3))
+
+    def test_returns_none_when_no_runs(self):
+        self.mock_cursor.fetchone.return_value = None
+        result = self.registry.get_earliest_successful_run_date(
+            "www.wikidata.org", "Wikidata:Test"
+        )
+        self.assertIsNone(result)

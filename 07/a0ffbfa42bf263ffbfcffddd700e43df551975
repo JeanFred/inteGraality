@@ -1,0 +1,16 @@
+integraality/tests/query_extraction.py
+  h_bc010f8da910ff 1-7,8-21,22-67
+integraality/tests/test_sparql_functional.py
+  h_bc010f8da910ff 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "07a0ffbfa42bf263ffbfcffddd700e43df551975",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

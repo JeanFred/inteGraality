@@ -1,0 +1,24 @@
+integraality/tests/query_snapshots.sparql
+  h_bc010f8da910ff 1-2024
+.pre-commit-config.yaml
+  h_bc010f8da910ff 81-87,88,89
+.github/workflows/ci.yml
+  h_bc010f8da910ff 32-35
+scripts/dump_query_snapshots.py
+  h_bc010f8da910ff 1-32
+integraality/tests/test_query_extraction.py
+  h_bc010f8da910ff 1-88
+integraality/tests/test_sparql_functional.py
+  h_bc010f8da910ff 71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b25f7a4e63cbf7a514a1c0aa99e3cc66bb6eb003",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

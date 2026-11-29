@@ -5,6 +5,20 @@ import os
 
 TESTS_DIR = os.path.dirname(__file__)
 
+# Modules whose queries can run against live endpoints (used by functional tests).
+FUNCTIONAL_MODULES = [
+    "test_property_statistics.py",
+    "test_column.py",
+]
+
+# Wider set for snapshotting: includes test_grouping.py whose queries use
+# placeholder selectors (e.g. `?entity Q1 .`) that are not valid WDQS SPARQL,
+# but are still generated queries worth tracking.
+SNAPSHOT_MODULES = [
+    *FUNCTIONAL_MODULES,
+    "test_grouping.py",
+]
+
 
 def extract_queries_from_file(filepath):
     """Parse a test file's AST and yield (class_name, method, query) tuples."""

@@ -22,7 +22,7 @@ from ..sparql_utils import (
     QueryException,
     WdqsSparqlQueryEngine,
 )
-from .query_extraction import collect_queries
+from .query_extraction import FUNCTIONAL_MODULES, collect_queries
 
 pytestmark = pytest.mark.functional
 
@@ -68,17 +68,7 @@ def _throttled_select(engine, query):
 # AST-based query extraction
 # ---------------------------------------------------------------------------
 
-TEST_MODULES = [
-    "test_property_statistics.py",
-    "test_column.py",
-]
-
-
-def _collect_all_queries():
-    return collect_queries(TEST_MODULES)
-
-
-ALL_QUERIES = _collect_all_queries()
+ALL_QUERIES = collect_queries(FUNCTIONAL_MODULES)
 
 # Queries that are syntactically valid but return no results by design.
 # Uses test_id strings (file/Class/method) for matching.

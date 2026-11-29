@@ -1,0 +1,20 @@
+integraality/tests/test_app.py
+  h_bc010f8da910ff 1665-1678
+integraality/templates/queries.html
+  h_bc010f8da910ff 23-24,29,52-75
+integraality/templates/update_stream.html
+  h_bc010f8da910ff 124,207,218
+integraality/templates/update_query_error.html
+  h_bc010f8da910ff 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "639b160ea1edde6e98d37c092b973d64d086a756",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

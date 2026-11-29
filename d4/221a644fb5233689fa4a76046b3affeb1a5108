@@ -1,0 +1,14 @@
+integraality/tests/test_query_extraction.py
+  h_bc010f8da910ff 86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d4221a644fb5233689fa4a76046b3affeb1a5108",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

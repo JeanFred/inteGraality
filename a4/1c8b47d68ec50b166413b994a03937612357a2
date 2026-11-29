@@ -1,0 +1,18 @@
+integraality/sparql_utils.py
+  h_bc010f8da910ff 67-72,182,221-222,271-285
+integraality/tests/test_sparql_utils.py
+  h_bc010f8da910ff 17,326-359,454-462
+integraality/tests/test_config_assembler.py
+  h_bc010f8da910ff 16-20,308-317
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a41c8b47d68ec50b166413b994a03937612357a2",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

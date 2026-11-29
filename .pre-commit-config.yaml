@@ -78,6 +78,15 @@ repos:
     hooks:
       - id: pyproject-fmt
 
+  - repo: local
+    hooks:
+      - id: dump-query-snapshots
+        name: Dump SPARQL query snapshots
+        entry: uv run python scripts/dump_query_snapshots.py
+        language: system
+        pass_filenames: false
+        files: ^integraality/tests/test_.*\.py$
+
   - repo: https://github.com/ansible/ansible-lint
     rev: v26.11.0
     hooks:

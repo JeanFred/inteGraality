@@ -17,6 +17,7 @@
                     <th>Dashboard</th>
                     <th>Status</th>
                     <th>Trigger</th>
+                    <th>Engine</th>
                     <th>When</th>
                     <th>Duration</th>
                     <th>Detail</th>
@@ -42,6 +43,7 @@
                             {% endif %}
                         </td>
                         <td><small class="text-muted">{{ r.trigger_source }}</small></td>
+                        <td><small class="text-muted">{{ r.sparql_engine | engine_short_name }}</small></td>
                         <td>
                             <small class="text-muted">
                                 {{ relative_time(r.finished_at) }}

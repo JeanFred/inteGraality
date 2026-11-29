@@ -177,6 +177,18 @@ def add_prefixes_filter(query):
     return add_prefixes_to_query(query)
 
 
+_ENGINE_SHORT_NAMES = {
+    "Wikidata Query Service": "WDQS",
+    "Wikidata Query Service v2": "WDQSv2",
+}
+
+
+@app.template_filter("engine_short_name")
+def engine_short_name_filter(name):
+    """Shorten a stored engine name for compact display in the runs table."""
+    return _ENGINE_SHORT_NAMES.get(name, name or "")
+
+
 def _iso_utc(value):
     """Naive-UTC datetime -> ISO-8601 with a Z suffix (unambiguously UTC so the
     browser doesn't read it as local time), or None. Shared by the template

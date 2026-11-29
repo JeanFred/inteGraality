@@ -684,6 +684,8 @@ class PagesProcessor:
     def make_stats_object_for_page_title(self, page_title):
         key = self.make_cache_key(page_title)
         result = self.cache.get_cache_value(key)
+        if isinstance(result, ProcessingException):
+            raise result
         if not result:
             logger.info("No result in cache for %s, computing...", key)
             try:
@@ -695,7 +697,13 @@ class PagesProcessor:
                 raise TransientServerException(
                     f"Temporary server issue: {e}. Please try again later."
                 ) from e
-            result = self.make_stats_object_arguments_for_page(page)
+            try:
+                result = self.make_stats_object_arguments_for_page(page)
+            except ProcessingException as e:
+                # shortcut: broken-config pages skip the wiki fetch on retries.
+                # /update invalidates this key, so TTL reset is not needed.
+                self.cache.set_cache_value(key, e)
+                raise
         try:
             return PropertyStatistics(**result.stats_kwargs())
         except TypeError:

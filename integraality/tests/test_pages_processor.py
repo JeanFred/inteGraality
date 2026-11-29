@@ -1226,6 +1226,25 @@ class TestProcessOnePage(ProcessortTest):
         ):
             self.processor.make_stats_object_for_page_title("Some/Dashboard")
 
+    def test_config_error_is_cached_and_avoids_second_wiki_fetch(self):
+        err = NoStartTemplateException("no template")
+        with (
+            patch("integraality.pages_processor.pywikibot.Page"),
+            patch.object(
+                self.processor,
+                "make_stats_object_arguments_for_page",
+                side_effect=err,
+            ),
+            self.assertRaises(NoStartTemplateException),
+        ):
+            self.processor.make_stats_object_for_page_title("Some/Dashboard")
+
+        # Second call: wiki fetch must NOT happen again (cache hit).
+        with patch("integraality.pages_processor.pywikibot.Page") as mock_page2:
+            with self.assertRaises(NoStartTemplateException):
+                self.processor.make_stats_object_for_page_title("Some/Dashboard")
+            mock_page2.assert_not_called()
+
 
 class TestBuildPrevRankLookup(unittest.TestCase):
     _SPECIAL: typing.ClassVar[set] = {NoGroupGrouping.MARKER, TotalsGrouping.MARKER}

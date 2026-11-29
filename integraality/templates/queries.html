@@ -20,13 +20,13 @@
 
     <div class="alert alert-info small">
         <strong>New here?</strong> To start, use the <strong>Wikidata Query Service</strong> buttons on the left − they
-        query live Wikidata. If it times out, try out <strong>QLever</strong> (right) − it is faster for very large
-        result sets but may lag slightly behind recent edits.
+        query live Wikidata. <strong>WDQSv2</strong> (centre) is the next-generation service, also live.
+        <strong>QLever</strong> (right) is faster for very large result sets but may lag slightly behind recent edits.
         <a href="https://www.wikidata.org/wiki/Wikidata:InteGraality/Concepts#SPARQL_engine">What's the difference?</a>
     </div>
 
     <div class="row">
-        <div class="col-md-6">
+        <div class="col-md-4">
             <h2 class="h6 text-body-secondary">Wikidata Query Service <small>(live)</small></h2>
             <div class="btn-group-vertical w-100" role="group">
                 <a
@@ -49,7 +49,30 @@
                     set</a>
             </div>
         </div>
-        <div class="col-md-6">
+        <div class="col-md-4">
+            <h2 class="h6 text-body-secondary">WDQSv2 <small>(live, next-gen)</small></h2>
+            <div class="btn-group-vertical w-100" role="group">
+                <a
+                    class="btn btn-success text-start"
+                    href="https://query-next.wikidata.org/#{{positive_query}}"
+                    role="button"
+                    aria-label="WDQSv2 − All items with the {{ column.get_type_name() }} set"
+                ><span class="me-1" aria-hidden="true">●</span> All items <strong>with</strong> the {{
+                        column.get_type_name()
+                    }}
+                    set</a>
+                <a
+                    class="btn btn-success text-start"
+                    href="https://query-next.wikidata.org/#{{negative_query}}"
+                    role="button"
+                    aria-label="WDQSv2 − All items without the {{ column.get_type_name() }} set"
+                ><span class="me-1" aria-hidden="true">○</span> All items <strong>without</strong> the {{
+                        column.get_type_name()
+                    }}
+                    set</a>
+            </div>
+        </div>
+        <div class="col-md-4">
             <h2 class="h6 text-body-secondary">QLever <small>(faster, may lag)</small></h2>
             <div class="btn-group-vertical w-100" role="group">
                 <a

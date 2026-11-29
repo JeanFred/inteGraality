@@ -1662,11 +1662,21 @@ class UpdateTests(PagesProcessorTests):
             "<pre><code>SELECT X</code></pre>\n"
         )
         self.assertErrorPage(response, expected, expected_status=422)
-        buttons = (
-            '<a class="btn btn-primary" href="https://query.wikidata.org/#SELECT X">Try it in Wikidata Query Service</a>'
-            '<a class="btn btn-info" href="https://qlever.dev/wikidata/?query='
+        self.assertErrorPage(
+            response,
+            '<a class="btn btn-primary" href="https://query.wikidata.org/#SELECT X">Try it in Wikidata Query Service</a>',
+            expected_status=422,
         )
-        self.assertErrorPage(response, buttons, expected_status=422)
+        self.assertErrorPage(
+            response,
+            '<a class="btn btn-success" href="https://query-next.wikidata.org/#SELECT X">Try it in WDQSv2</a>',
+            expected_status=422,
+        )
+        self.assertErrorPage(
+            response,
+            '<a class="btn btn-info" href="https://qlever.dev/wikidata/?query=',
+            expected_status=422,
+        )
 
     def test_update_success_meta(self):
         page_url = f"https://meta.wikimedia.org/wiki/{self.page_title}"
@@ -1805,6 +1815,16 @@ class QueriesTests(PagesProcessorTests):
             'NEG_QUERY" role="button" aria-label="QLever − All items without the property set"',
             content,
         )
+        self.assertPresent(
+            'href="https://query-next.wikidata.org/#POS_QUERY" role="button"'
+            ' aria-label="WDQSv2 − All items with the property set"',
+            content,
+        )
+        self.assertPresent(
+            'href="https://query-next.wikidata.org/#NEG_QUERY" role="button"'
+            ' aria-label="WDQSv2 − All items without the property set"',
+            content,
+        )
 
     def test_queries_button_type_name(self):
         # Each column type renders its own type name into the button text; the
@@ -1840,6 +1860,8 @@ class QueriesTests(PagesProcessorTests):
         for label in [
             'aria-label="Wikidata Query Service − All items with the property set"',
             'aria-label="Wikidata Query Service − All items without the property set"',
+            'aria-label="WDQSv2 − All items with the property set"',
+            'aria-label="WDQSv2 − All items without the property set"',
             'aria-label="QLever − All items with the property set"',
             'aria-label="QLever − All items without the property set"',
         ]:

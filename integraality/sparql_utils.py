@@ -64,7 +64,12 @@ class SparqlEngineBuilder:
                 endpoint="https://qlever.dev/api/wikimedia-commons"
             )
         if sparql_endpoint:
-            if "qlever" in sparql_endpoint.lower():
+            if (
+                sparql_endpoint.lower() == "wdqsv2"
+                or "query-next.wikidata.org" in sparql_endpoint
+            ):
+                return WdqsV2SparqlQueryEngine()
+            elif "qlever" in sparql_endpoint.lower():
                 return QLeverSparqlQueryEngine()
             elif "query.wikidata.org" in sparql_endpoint.lower():
                 return WdqsSparqlQueryEngine()
@@ -183,8 +188,9 @@ class QLeverSparqlQueryEngine(SparqlQueryEngine):
     retry_base_delay = 2  # seconds; doubled on each attempt
     retry_max_delay = 30  # seconds; caps any server-provided Retry-After
 
-    def __init__(self, endpoint="https://qlever.dev/api/wikidata"):
+    def __init__(self, endpoint="https://qlever.dev/api/wikidata", add_prefixes=True):
         self.endpoint = endpoint
+        self._add_prefixes = add_prefixes
 
     @property
     def ui_url(self):
@@ -212,7 +218,8 @@ class QLeverSparqlQueryEngine(SparqlQueryEngine):
 
     def _do_select(self, query):
         try:
-            query = add_prefixes_to_query(query)
+            if self._add_prefixes:
+                query = add_prefixes_to_query(query)
 
             response = self._get(query)
             if response.status_code == 429:
@@ -259,6 +266,21 @@ class QLeverSparqlQueryEngine(SparqlQueryEngine):
                 result.append(row)
             return result
         return []
+
+
+class WdqsV2SparqlQueryEngine(QLeverSparqlQueryEngine):
+    """WDQSv2 − QLever backend fronted by wdqs-proxy."""
+
+    name = "Wikidata Query Service v2"
+
+    def __init__(self):
+        super().__init__(
+            endpoint="https://query-next.wikidata.org/sparql", add_prefixes=False
+        )
+
+    @property
+    def ui_url(self):
+        return "https://query-next.wikidata.org/"
 
 
 def expand_select_vars(vars_list):

@@ -14,6 +14,7 @@ from ..sparql_utils import (
     SparqlEngineBuilder,
     UnsupportedSparqlEngineException,
     WdqsSparqlQueryEngine,
+    WdqsV2SparqlQueryEngine,
     add_prefixes_to_query,
     expand_select_vars,
     get_label_for_variable,
@@ -118,6 +119,17 @@ class WdqsSparqlQueryEngineTest(unittest.TestCase):
         mock_sq.select.assert_not_called()
 
 
+def _make_sparql_response(status_code, headers=None):
+    response = requests.Response()
+    response.status_code = status_code
+    response.headers.update(headers or {})
+    response._content = (
+        b'{"results": {"bindings": '
+        b'[{"entity": {"value": "http://www.wikidata.org/entity/Q1"}}]}}'
+    )
+    return response
+
+
 class QLeverSparqlQueryEngineTest(unittest.TestCase):
     def setUp(self):
         self.engine = QLeverSparqlQueryEngine()
@@ -184,7 +196,7 @@ class QLeverSparqlQueryEngineTest(unittest.TestCase):
 
     @patch("requests.get")
     def test_select_sends_user_agent(self, mock_get):
-        mock_get.return_value = self._make_response(200)
+        mock_get.return_value = _make_sparql_response(200)
 
         self.engine.select("SELECT ?entity WHERE { ?entity wdt:P31 wd:Q5 }")
 
@@ -195,11 +207,10 @@ class QLeverSparqlQueryEngineTest(unittest.TestCase):
     @patch("requests.get")
     def test_select_retries_on_429(self, mock_get, mock_sleep):
         mock_get.side_effect = [
-            self._make_response(429),
-            self._make_response(429),
-            self._make_response(200),
+            _make_sparql_response(429),
+            _make_sparql_response(429),
+            _make_sparql_response(200),
         ]
-
         result = self.engine.select("SELECT ?entity WHERE { ?entity wdt:P31 wd:Q5 }")
 
         self.assertEqual(result, [{"entity": "http://www.wikidata.org/entity/Q1"}])
@@ -210,9 +221,9 @@ class QLeverSparqlQueryEngineTest(unittest.TestCase):
     @patch("requests.get")
     def test_select_429_honours_retry_after(self, mock_get, mock_sleep):
         mock_get.side_effect = [
-            self._make_response(429, {"Retry-After": "7"}),
-            self._make_response(429, {"Retry-After": "600"}),
-            self._make_response(200),
+            _make_sparql_response(429, {"Retry-After": "7"}),
+            _make_sparql_response(429, {"Retry-After": "600"}),
+            _make_sparql_response(200),
         ]
 
         self.engine.select("SELECT ?entity WHERE { ?entity wdt:P31 wd:Q5 }")
@@ -223,7 +234,7 @@ class QLeverSparqlQueryEngineTest(unittest.TestCase):
     @patch("time.sleep")
     @patch("requests.get")
     def test_select_429_gives_up_after_max_retries(self, mock_get, mock_sleep):
-        mock_get.return_value = self._make_response(429)
+        mock_get.return_value = _make_sparql_response(429)
 
         with self.assertRaises(BackendUnavailableException) as cm:
             self.engine.select("SELECT ?entity WHERE { ?entity wdt:P31 wd:Q5 }")
@@ -236,24 +247,13 @@ class QLeverSparqlQueryEngineTest(unittest.TestCase):
     @patch("time.sleep")
     @patch("requests.get")
     def test_select_other_http_error_not_retried(self, mock_get, mock_sleep):
-        mock_get.return_value = self._make_response(503)
+        mock_get.return_value = _make_sparql_response(503)
 
         with self.assertRaises(BackendUnavailableException):
             self.engine.select("SELECT ?entity WHERE { ?entity wdt:P31 wd:Q5 }")
 
         self.assertEqual(mock_get.call_count, 1)
         mock_sleep.assert_not_called()
-
-    @staticmethod
-    def _make_response(status_code, headers=None):
-        response = requests.Response()
-        response.status_code = status_code
-        response.headers.update(headers or {})
-        response._content = (
-            b'{"results": {"bindings": '
-            b'[{"entity": {"value": "http://www.wikidata.org/entity/Q1"}}]}}'
-        )
-        return response
 
     def test_transform_response_valid(self):
         data = {
@@ -320,6 +320,43 @@ class QLeverSparqlQueryEngineTest(unittest.TestCase):
             {"grouping": "http://www.wikidata.org/entity/Q812285", "count": "18009"},
         ]
         self.assertEqual(result, expected)
+
+
+class WdqsV2SparqlQueryEngineTest(unittest.TestCase):
+    def setUp(self):
+        self.engine = WdqsV2SparqlQueryEngine()
+
+    def test_endpoint(self):
+        self.assertEqual(self.engine.endpoint, "https://query-next.wikidata.org/sparql")
+
+    def test_ui_url(self):
+        self.assertEqual(self.engine.ui_url, "https://query-next.wikidata.org/")
+
+    @patch("requests.get")
+    def test_does_not_prepend_prefixes(self, mock_get):
+        # wdqs-proxy adds standard prefixes; sending them again would cause a
+        # duplicate PREFIX parse error on the backend.
+        mock_get.return_value = _make_sparql_response(200)
+        query = "SELECT ?entity WHERE { ?entity wdt:P31 wd:Q5 }"
+
+        self.engine.select(query)
+
+        sent_query = mock_get.call_args.kwargs["params"]["query"]
+        self.assertNotIn("PREFIX wd:", sent_query)
+        self.assertEqual(sent_query, query)
+
+    @patch("time.sleep")
+    @patch("requests.get")
+    def test_inherits_429_retry(self, mock_get, mock_sleep):
+        mock_get.side_effect = [
+            _make_sparql_response(429),
+            _make_sparql_response(200),
+        ]
+
+        result = self.engine.select("SELECT ?entity WHERE { ?entity wdt:P31 wd:Q5 }")
+
+        self.assertEqual(mock_get.call_count, 2)
+        self.assertEqual(result, [{"entity": "http://www.wikidata.org/entity/Q1"}])
 
 
 class AddPrefixesToQueryTest(unittest.TestCase):
@@ -415,6 +452,18 @@ class SparqlEngineBuilderTest(unittest.TestCase):
     def test_create_wdqs_engine_unsupported(self):
         with self.assertRaises(UnsupportedSparqlEngineException):
             SparqlEngineBuilder.make("foo")
+
+    def test_create_wdqsv2_engine_name(self):
+        engine = SparqlEngineBuilder.make("wdqsv2")
+        self.assertIsInstance(engine, WdqsV2SparqlQueryEngine)
+
+    def test_create_wdqsv2_engine_name_case_insensitive(self):
+        engine = SparqlEngineBuilder.make("WDQSv2")
+        self.assertIsInstance(engine, WdqsV2SparqlQueryEngine)
+
+    def test_create_wdqsv2_engine_url(self):
+        engine = SparqlEngineBuilder.make("https://query-next.wikidata.org/sparql")
+        self.assertIsInstance(engine, WdqsV2SparqlQueryEngine)
 
 
 class GetLabelForVariableTest(unittest.TestCase):

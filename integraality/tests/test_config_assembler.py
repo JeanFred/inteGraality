@@ -13,7 +13,11 @@ from ..config_assembler import ConfigAssembler, ConfigAssemblyException
 from ..grouping import GroupingConfiguration
 from ..grouping_link import LabelGroupingLink
 from ..reference_check import AnyReferenceCheck
-from ..sparql_utils import QLeverSparqlQueryEngine, WdqsSparqlQueryEngine
+from ..sparql_utils import (
+    QLeverSparqlQueryEngine,
+    WdqsSparqlQueryEngine,
+    WdqsV2SparqlQueryEngine,
+)
 
 
 class TestParseConfig(unittest.TestCase):
@@ -300,6 +304,16 @@ class TestParseConfig(unittest.TestCase):
         }
         result = self.assembler.parse_config(input_config)
         self.assertIsInstance(result.sparql_query_engine, WdqsSparqlQueryEngine)
+
+    def test_config_with_wdqsv2_endpoint(self):
+        input_config = {
+            "selector_sparql": "wdt:P31/wdt:P279* wd:Q7889",
+            "grouping_property": "P400",
+            "columns": "P136:genre,P404",
+            "sparql_endpoint": "wdqsv2",
+        }
+        result = self.assembler.parse_config(input_config)
+        self.assertIsInstance(result.sparql_query_engine, WdqsV2SparqlQueryEngine)
 
 
 class TestParseParams(unittest.TestCase):

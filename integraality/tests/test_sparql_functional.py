@@ -10,8 +10,6 @@ Run with:
 Skipped by default (see pyproject.toml addopts).
 """
 
-import ast
-import os
 import re
 import sys
 import time
@@ -24,6 +22,7 @@ from ..sparql_utils import (
     QueryException,
     WdqsSparqlQueryEngine,
 )
+from .query_extraction import collect_queries
 
 pytestmark = pytest.mark.functional
 
@@ -75,53 +74,8 @@ TEST_MODULES = [
 ]
 
 
-def _extract_queries_from_file(filepath):
-    """Parse a test file's AST and yield (class_name, method, query) tuples."""
-    with open(filepath) as f:
-        tree = ast.parse(f.read())
-
-    def _extract_from_function(func_node, class_name=None):
-        for child in ast.walk(func_node):
-            if not isinstance(child, ast.Assign):
-                continue
-            for target in child.targets:
-                if not isinstance(target, ast.Name):
-                    continue
-                if target.id not in ("query", "expected"):
-                    continue
-                value = child.value
-                if isinstance(value, ast.Constant) and isinstance(value.value, str):
-                    text = value.value.strip()
-                    if text.upper().startswith("SELECT"):
-                        yield (class_name or "", func_node.name, text)
-
-    for node in ast.iter_child_nodes(tree):
-        if isinstance(node, ast.ClassDef):
-            for child in ast.iter_child_nodes(node):
-                if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                    yield from _extract_from_function(child, class_name=node.name)
-        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            yield from _extract_from_function(node)
-
-
 def _collect_all_queries():
-    """Collect all unique SPARQL queries as (class_name, method, test_id, query) tuples."""
-    tests_dir = os.path.dirname(__file__)
-    queries = []
-    seen = set()
-    for module in TEST_MODULES:
-        filename = os.path.basename(module).removesuffix(".py")
-        filepath = os.path.join(tests_dir, module)
-        for class_name, method, query in _extract_queries_from_file(filepath):
-            if query not in seen:
-                seen.add(query)
-                test_id = (
-                    f"{filename}/{class_name}/{method}"
-                    if class_name
-                    else f"{filename}/{method}"
-                )
-                queries.append((class_name, method, test_id, query))
-    return queries
+    return collect_queries(TEST_MODULES)
 
 
 ALL_QUERIES = _collect_all_queries()

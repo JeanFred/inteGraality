@@ -1,0 +1,16 @@
+integraality/templates/runs.html
+  h_bc010f8da910ff 20,46
+integraality/app.py
+  h_bc010f8da910ff 180-191
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8bf5a318d036c5f73cce43e18c7b66feb5444281",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

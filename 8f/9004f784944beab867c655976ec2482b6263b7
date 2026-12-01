@@ -1,0 +1,22 @@
+integraality/tests/test_app.py
+  h_bc010f8da910ff 11,2054-2183
+integraality/templates/dashboard_history.html
+  h_bc010f8da910ff 676-709
+integraality/app.py
+  h_bc010f8da910ff 23-30,38,201-206,509-658
+integraality/templates/compare.html
+  h_bc010f8da910ff 1-200
+integraality/tests/test_dashboard_registry.py
+  h_bc010f8da910ff 2058,2082,2100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8f9004f784944beab867c655976ec2482b6263b7",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

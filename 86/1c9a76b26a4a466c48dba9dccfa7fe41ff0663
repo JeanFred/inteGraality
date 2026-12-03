@@ -1,0 +1,16 @@
+integraality/compare_formatter.py
+  h_bc010f8da910ff 250-254,261-265,268,270-273,275,277,280-284,364,483
+integraality/tests/test_compare_formatter.py
+  h_bc010f8da910ff 310-317
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "861c9a76b26a4a466c48dba9dccfa7fe41ff0663",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

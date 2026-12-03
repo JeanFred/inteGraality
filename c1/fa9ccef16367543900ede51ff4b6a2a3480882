@@ -1,0 +1,20 @@
+integraality/compare_formatter.py
+  h_bc010f8da910ff 158,174,205,209,218,294,298-299,325-328,338,356,359,367,369-370,372,388,402,407-545
+integraality/tests/test_compare_formatter.py
+  h_bc010f8da910ff 10,179,181,209,218,222,267,269,311-377
+integraality/app.py
+  h_bc010f8da910ff 28,633-634,653-660,681
+integraality/templates/compare.html
+  h_bc010f8da910ff 5,21,85-88,91,96,110-128,130-135,138-141,143,157-166
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c1fa9ccef16367543900ede51ff4b6a2a3480882",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

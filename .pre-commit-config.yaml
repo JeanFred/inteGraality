@@ -21,7 +21,7 @@ repos:
       - id: ty
 
   - repo: https://github.com/UnknownPlatypus/djangofmt-pre-commit
-    rev: v1.1.0
+    rev: v1.2.0
     hooks:
       # Run the linter.
       - id: djangofmt-check

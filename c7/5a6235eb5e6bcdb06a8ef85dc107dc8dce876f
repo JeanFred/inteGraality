@@ -1,0 +1,16 @@
+integraality/report_card/data.py
+  h_bc010f8da910ff 1-95
+integraality/tests/test_report_card_data.py
+  h_bc010f8da910ff 1-125
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c75a6235eb5e6bcdb06a8ef85dc107dc8dce876f",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

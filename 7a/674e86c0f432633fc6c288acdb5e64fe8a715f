@@ -1,0 +1,16 @@
+integraality/app.py
+  h_bc010f8da910ff 757
+integraality/report_card/renderer.py
+  h_bc010f8da910ff 32,35-36,46-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7a674e86c0f432633fc6c288acdb5e64fe8a715f",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

@@ -8,6 +8,7 @@ repos:
       - id: uv-export
         name: uv-export requirements-dev.txt
         args: [--quiet, --only-dev, --output-file, requirements-dev.txt]
+      - id: uv-audit
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.6

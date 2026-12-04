@@ -1,0 +1,22 @@
+integraality/app.py
+  h_bc010f8da910ff 753-760,766-773
+integraality/templates/report_card/heatseekers.html
+  h_bc010f8da910ff 137
+integraality/templates/report_card/moebeus_heatseekers.html
+  h_bc010f8da910ff 198
+integraality/templates/report_card/moebeus_top.html
+  h_bc010f8da910ff 201
+integraality/templates/report_card/top.html
+  h_bc010f8da910ff 139
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d48a7b008e41456ff11353f3624be0ba2616ebdb",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

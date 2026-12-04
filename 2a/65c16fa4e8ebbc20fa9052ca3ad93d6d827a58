@@ -1,0 +1,16 @@
+.github/workflows/ci.yml
+  h_bc010f8da910ff 49-57
+.pre-commit-config.yaml
+  h_bc010f8da910ff 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2a65c16fa4e8ebbc20fa9052ca3ad93d6d827a58",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

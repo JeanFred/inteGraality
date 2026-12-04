@@ -88,7 +88,7 @@ repos:
         files: ^integraality/tests/test_.*\.py$
 
   - repo: https://github.com/ansible/ansible-lint
-    rev: v26.11.0
+    rev: v26.11.1
     hooks:
       - id: ansible-lint
         language_version: python3

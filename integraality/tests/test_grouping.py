@@ -167,7 +167,7 @@ LIMIT 1000
         )
         result = grouping_configuration.get_grouping_information_query("Q1")
         expected = """
-SELECT ?grouping ?grouping_link_value ?count WHERE {
+SELECT ?grouping ?count WHERE {
   {
     SELECT ?grouping (COUNT(DISTINCT ?entity) as ?count) WHERE {
       ?entity Q1 .
@@ -177,15 +177,6 @@ SELECT ?grouping ?grouping_link_value ?count WHERE {
     GROUP BY ?grouping
     HAVING (?count >= 20)
   }
-  OPTIONAL {{
-    ?grouping rdfs:label ?groupinglabelMUL.
-    FILTER(lang(?groupinglabelMUL)='mul')
-  }}.
-  OPTIONAL {{
-    ?grouping rdfs:label ?groupinglabelEN.
-    FILTER(lang(?groupinglabelEN)='en')
-  }}.
-  BIND(COALESCE(?groupinglabelEN, ?groupinglabelMUL) AS ?grouping_link_value).
 }
 ORDER BY DESC(?count)
 LIMIT 1000

@@ -1920,30 +1920,6 @@ SELECT ?grouping ?count WHERE {
 ORDER BY DESC(?count)
 LIMIT 1000
 
-# test_grouping/YearGroupingConfigurationTest/test_get_grouping_information_query_with_grouping_link
-SELECT ?grouping ?grouping_link_value ?count WHERE {
-  {
-    SELECT ?grouping (COUNT(DISTINCT ?entity) as ?count) WHERE {
-      ?entity Q1 .
-      ?entity wdt:P1 ?date .
-      BIND(YEAR(?date) as ?grouping) .
-    }
-    GROUP BY ?grouping
-    HAVING (?count >= 20)
-  }
-  OPTIONAL {{
-    ?grouping rdfs:label ?groupinglabelMUL.
-    FILTER(lang(?groupinglabelMUL)='mul')
-  }}.
-  OPTIONAL {{
-    ?grouping rdfs:label ?groupinglabelEN.
-    FILTER(lang(?groupinglabelEN)='en')
-  }}.
-  BIND(COALESCE(?groupinglabelEN, ?groupinglabelMUL) AS ?grouping_link_value).
-}
-ORDER BY DESC(?count)
-LIMIT 1000
-
 # test_grouping/SitelinkGroupingConfigurationTest/test_get_grouping_information_query
 SELECT ?grouping ?count WHERE {
   {

@@ -5,7 +5,7 @@ import logging
 import re
 
 from .error_category import ErrorCategory
-from .grouping_link import GroupingLinkMaker
+from .grouping_link import GroupingLinkMaker, IdGroupingLink
 from .line import ItemGrouping, SitelinkGrouping, UnknownValueGrouping, YearGrouping
 from .sparql_utils import UNKNOWN_VALUE_PREFIX
 
@@ -45,6 +45,9 @@ class AbstractGroupingType:
 
     def get_grouping_selector(self, predicate):
         raise NotImplementedError
+
+    def get_info_query_link_type(self, grouping_link_type):
+        return grouping_link_type
 
     def post_process(self, groupings):
         return groupings
@@ -89,6 +92,10 @@ class YearGroupingType(AbstractGroupingType):
             f"  ?entity {predicate} ?date .",
             "  BIND(YEAR(?date) as ?grouping) .",
         ]
+
+    def get_info_query_link_type(self, grouping_link_type):
+        # Integer years have no rdfs:label to look up.
+        return IdGroupingLink(grouping_link_type.template)
 
     def post_process(self, groupings):
         return self._rebin_if_needed(groupings)
@@ -277,12 +284,16 @@ class GroupingConfiguration:
         return self.grouping_type.get_values_clause(self.explicit_groupings)
 
     def get_grouping_information_query(self, selector_sparql):
+        assert self.grouping_type is not None  # noqa: S101
         query = []
 
+        info_link_type = self.grouping_type.get_info_query_link_type(
+            self.grouping_link_type
+        )
         outer_selects = [
             "?grouping",
             self.get_select_for_higher_grouping(),
-            self.grouping_link_type.get_select_clause(),
+            info_link_type.get_select_clause(),
             "?count",
         ]
 
@@ -309,7 +320,7 @@ class GroupingConfiguration:
         query.extend(self.get_higher_grouping_selector())
 
         (grouping_link_select, grouping_link_group_by) = (
-            self.grouping_link_type.get_sparql_fragment()
+            info_link_type.get_sparql_fragment()
         )
         query.extend(grouping_link_select)
         query.append("}")

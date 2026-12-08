@@ -1,0 +1,16 @@
+integraality/tests/test_grouping.py
+  h_bc010f8da910ff 170
+integraality/grouping.py
+  h_bc010f8da910ff 282-289,293,320
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "49024ab88f9930cae5af383a0cd547da14c0a389",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

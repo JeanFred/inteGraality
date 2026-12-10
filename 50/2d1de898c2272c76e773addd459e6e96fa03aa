@@ -1,0 +1,14 @@
+SECURITY.md
+  h_bc010f8da910ff 9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "502d1de898c2272c76e773addd459e6e96fa03aa",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

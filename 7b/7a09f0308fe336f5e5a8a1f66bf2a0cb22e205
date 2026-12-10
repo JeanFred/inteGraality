@@ -1,0 +1,14 @@
+security-insights.yml
+  h_bc010f8da910ff 1-134
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7b7a09f0308fe336f5e5a8a1f66bf2a0cb22e205",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

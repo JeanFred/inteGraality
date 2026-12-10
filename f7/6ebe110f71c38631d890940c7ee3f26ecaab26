@@ -1,0 +1,16 @@
+integraality/templates/report_card/heatseekers.html
+  h_bc010f8da910ff 137-139
+integraality/templates/report_card/top.html
+  h_bc010f8da910ff 139-141
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f76ebe110f71c38631d890940c7ee3f26ecaab26",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

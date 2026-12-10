@@ -1,0 +1,16 @@
+integraality/templates/report_card/moebeus_heatseekers.html
+  h_bc010f8da910ff 182,220-221
+integraality/templates/report_card/moebeus_top.html
+  h_bc010f8da910ff 176,217-218
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "57acebd3aa9ce2533d314ee67d73d32dbc913162",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

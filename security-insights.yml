@@ -1,0 +1,134 @@
+header:
+  schema-version: "2.2.0"
+  last-updated: '2026-12-10'
+  last-reviewed: '2026-12-10'
+  url: https://raw.githubusercontent.com/JeanFred/inteGraality/refs/heads/master/security-insights.yml
+
+project:
+  name: inteGraality
+  homepage: https://integraality.toolforge.org/
+  administrators:
+    - name: Jean-Frédéric
+      affiliation: Wikimedia volunteer
+      social: https://github.com/JeanFred
+      primary: true
+  documentation:
+    quickstart-guide: https://www.wikidata.org/wiki/Wikidata:InteGraality/Tutorial
+    detailed-guide: https://www.wikidata.org/wiki/Wikidata:InteGraality/How-to_guides
+    code-of-conduct: https://www.mediawiki.org/wiki/Special:MyLanguage/Code_of_Conduct
+  repositories:
+    - name: inteGraality
+      url: https://github.com/JeanFred/inteGraality
+      comment: Single-repository project.
+  vulnerability-reporting:
+    reports-accepted: true
+    bug-bounty-available: false
+    contact:
+      name: GitHub Private Vulnerability Reporting
+      primary: true
+    policy: https://github.com/JeanFred/inteGraality/security/advisories
+    comment: |
+      Submit security vulnerabilities privately via GitHub:
+      https://github.com/JeanFred/inteGraality/security/advisories/new
+      General (non-security) issues: https://phabricator.wikimedia.org/maniphest/task/create/?projects=tool-integraality
+
+repository:
+  url: https://github.com/JeanFred/inteGraality
+  status: active
+  accepts-change-request: true
+  accepts-automated-change-request: true
+  no-third-party-packages: false
+  core-team:
+    - name: Jean-Frédéric
+      affiliation: Wikimedia volunteer
+      social: https://github.com/JeanFred
+      primary: true
+  documentation:
+    contributing-guide: https://github.com/JeanFred/inteGraality/blob/master/CONTRIBUTING.md
+    dependency-management-policy: https://github.com/JeanFred/inteGraality/blob/master/CONTRIBUTING.md#dependencies
+    security-policy: https://github.com/JeanFred/inteGraality/blob/master/SECURITY.md
+  release:
+    automated-pipeline: true
+    # Ansible playbook (deploy/main.yml) fully automates all deployment steps
+    # Only the trigger is manual (bin/deploy-to-toolforge.sh).
+    changelog: https://www.wikidata.org/wiki/Wikidata:InteGraality/News
+    distribution-points:
+      - uri: https://integraality.toolforge.org/
+        comment: Live Toolforge instance; the sole distribution point for this web service.
+  license:
+    url: https://github.com/JeanFred/inteGraality/blob/master/LICENSE
+    expression: MIT
+  security:
+    assessments:
+      self:
+        evidence: https://www.bestpractices.dev/en/projects/16532/passing
+        comment: |
+          Passing OpenSSF Best Practices badge (https://www.bestpractices.dev/projects/16532).
+    tools:
+      - name: GitHub Secret Scanning
+        type: secret
+        comment: >
+          GitHub default setup; scans for secrets on every push.
+          Push protection is enabled: pushes containing secrets are blocked.
+        rulesets:
+          - default
+        integration:
+          adhoc: false
+          ci: false
+          release: false
+        results: {}
+      - name: Dependabot
+        type: SCA
+        comment: >
+          GitHub default setup (dependabot/dependabot-updates);
+          creates automated PRs for vulnerable or outdated dependencies.
+        rulesets:
+          - default
+        integration:
+          adhoc: true
+          ci: false
+          release: false
+        results: {}
+      - name: CodeQL
+        type: SAST
+        comment: >
+          GitHub default setup; results visible in the GitHub Security tab.
+          Rulesets and version are managed by GitHub.
+        rulesets:
+          - default
+        integration:
+          adhoc: true
+          ci: true
+          release: false
+        results: {}
+      - name: ruff
+        type: SAST
+        version: "0.17.6"
+        comment: |
+          Rule prefix S (flake8-bandit) is explicitly selected in pyproject.toml
+          extend-select = [E4, E7, E9, F, I, S], covering security-relevant checks.
+          Also runs as a pre-commit hook locally.
+        rulesets:
+          - E4
+          - E7
+          - E9
+          - F
+          - I
+          - S
+        integration:
+          adhoc: false
+          ci: true
+          release: false
+        results: {}
+      - name: uv audit
+        type: SCA
+        comment: |
+          Checks pinned dependencies against the OSV vulnerability database.
+          Also runs as a pre-commit hook locally.
+        rulesets:
+          - default
+        integration:
+          adhoc: false
+          ci: true
+          release: false
+        results: {}

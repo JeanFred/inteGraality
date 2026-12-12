@@ -5,7 +5,7 @@
         <div class="alert alert-info">
             <p>This page requires JavaScript for real-time progress updates.</p>
             <p>
-                <a href="{{ url_for('update', page=page_title, url=page_url, nostream='') }}"
+                <a href="{{ url_for('update', wiki=wiki_hostname, page=page_title, nostream='') }}"
                 >Run the update without JavaScript</a>
             </p>
         </div>
@@ -25,13 +25,14 @@
     <div id="result"></div>
     <script>
         (function() {
+            var wikiHostname = {{ wiki_hostname|tojson }};
             var pageUrl = {{ page_url|tojson }};
             var pageTitle = {{ page_title|tojson }};
             var qleverUiUrl = {{ qlever_ui_url|tojson }};
             var sparqlPrefixes = {{ sparql_prefixes|tojson }};
             var progress = document.getElementById("progress");
             var result = document.getElementById("result");
-            var streamUrl = "/update/stream?url=" + encodeURIComponent(pageUrl) + "&page=" + encodeURIComponent(pageTitle);
+            var streamUrl = "/update/stream?wiki=" + encodeURIComponent(wikiHostname) + "&page=" + encodeURIComponent(pageTitle);
             var source;
 
             function escapeHtml(text) {

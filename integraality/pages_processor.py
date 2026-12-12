@@ -91,7 +91,7 @@ def validate_wiki_url(url):
 
 
 def resolve_wiki(wiki=None, url=None):
-    """Return (hostname, base_url) from wiki=<hostname> (preferred) or url=<full URL>.
+    """Return (hostname, base_url) from wiki=<hostname>.
 
     Validates the host against ALLOWED_WIKI_HOSTS.
     Raises UnsupportedWikiException if the host is missing, invalid, or not allowed.
@@ -102,9 +102,10 @@ def resolve_wiki(wiki=None, url=None):
             raise UnsupportedWikiException(f"Not a supported wiki: {wiki!r}")
         return host, f"https://{host}/wiki/"
     if url is not None:
-        host = validate_wiki_url(url)
-        return host, f"https://{host}/wiki/"
-    raise UnsupportedWikiException("No wiki or url parameter provided")
+        raise UnsupportedWikiException(
+            "The url= parameter is no longer supported — use wiki=<hostname> instead"
+        )
+    raise UnsupportedWikiException("No wiki parameter provided")
 
 
 def _build_prev_rank_lookup(prev_counts, special_markers):

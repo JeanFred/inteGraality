@@ -170,7 +170,7 @@ def get_qlever_ui_url(site_url):
 
 
 def _resolve_wiki_params(wiki, url, page_title):
-    """Resolve wiki=/url= to (base_url, page_url).
+    """Resolve wiki= to (hostname, base_url, page_url).
 
     base_url is https://<host>/wiki/: passed to PagesProcessor.
     page_url is https://<host>/wiki/<page_title>: passed to templates for link-backs.
@@ -178,7 +178,7 @@ def _resolve_wiki_params(wiki, url, page_title):
     """
     hostname, base_url = resolve_wiki(wiki=wiki, url=url)
     page_url = f"https://{hostname}/wiki/{quote(page_title or '', safe=':/')}"
-    return base_url, page_url
+    return hostname, base_url, page_url
 
 
 @app.template_filter("add_prefixes")
@@ -695,7 +695,7 @@ def update():
     url = request.args.get("url")
     page_title = request.args.get("page")
     try:
-        base_url, page_url = _resolve_wiki_params(wiki, url, page_title)
+        hostname, base_url, page_url = _resolve_wiki_params(wiki, url, page_title)
     except UnsupportedWikiException as e:
         return (
             render_template(
@@ -712,6 +712,7 @@ def update():
         "update_stream.html",
         page_title=page_title,
         page_url=page_url,
+        wiki_hostname=hostname,
         qlever_ui_url=get_qlever_ui_url(base_url),
         sparql_prefixes=add_prefixes_to_query(""),
     )
@@ -777,7 +778,7 @@ def update_stream():
     url = request.args.get("url")
     page_title = request.args.get("page")
     try:
-        base_url, _page_url = _resolve_wiki_params(wiki, url, page_title)
+        _hostname, base_url, _page_url = _resolve_wiki_params(wiki, url, page_title)
     except UnsupportedWikiException as e:
         return (
             render_template(
@@ -810,7 +811,7 @@ def queries():
     processor = None
     page_url = None
     try:
-        base_url, page_url = _resolve_wiki_params(wiki, url, page_title)
+        _hostname, base_url, page_url = _resolve_wiki_params(wiki, url, page_title)
         processor = PagesProcessor(base_url)
         stats = processor.make_stats_object_for_page_title(page_title)
         grouping = request.args.get("grouping")

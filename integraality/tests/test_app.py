@@ -1498,10 +1498,8 @@ class PagesProcessorTests(AppTests):
 class UpdateTests(PagesProcessorTests):
     def test_update_stream_page(self):
         response = self.app.get(f"/update?page={self.page_title}&url={self.page_url}")
-        self.assertEqual(response.status_code, 200)
-        contents = response.get_data(as_text=True)
-        self.assertIn("EventSource", contents)
-        self.assertIn(self.page_title, contents)
+        self.assertEqual(response.status_code, 422)
+        self.assertIn("url=", response.get_data(as_text=True))
 
     def test_update_stream_page_wiki_param(self):
         response = self.app.get(f"/update?page={self.page_title}&wiki=www.wikidata.org")
@@ -1511,11 +1509,10 @@ class UpdateTests(PagesProcessorTests):
         self.assertIn(self.page_title, contents)
 
     def test_update_stream_endpoint(self):
-        self.mock_pages_processor.return_value.process_one_page.return_value = 1.23
         response = self.app.get(
             f"/update/stream?page={self.page_title}&url={self.page_url}"
         )
-        self.assertIn("text/event-stream", response.content_type)
+        self.assertEqual(response.status_code, 422)
 
     def test_update_stream_endpoint_wiki_param(self):
         self.mock_pages_processor.return_value.process_one_page.return_value = 1.23
@@ -1537,7 +1534,7 @@ class UpdateTests(PagesProcessorTests):
     def test_update_stream_success_end_to_end(self):
         self.mock_pages_processor.return_value.process_one_page.return_value = 4.56
         response = self.app.get(
-            f"/update/stream?page={self.page_title}&url={self.page_url}"
+            f"/update/stream?page={self.page_title}&wiki=www.wikidata.org"
         )
         events = self._parse_sse_events(response)
         self.assertTrue(len(events) >= 1)
@@ -1550,7 +1547,7 @@ class UpdateTests(PagesProcessorTests):
             QueryTimeoutException("Timeout", "SELECT ?x WHERE { ?x wdt:P31 wd:Q5 }")
         )
         response = self.app.get(
-            f"/update/stream?page={self.page_title}&url={self.page_url}"
+            f"/update/stream?page={self.page_title}&wiki=www.wikidata.org"
         )
         events = self._parse_sse_events(response)
         error_event = events[-1]
@@ -1565,7 +1562,7 @@ class UpdateTests(PagesProcessorTests):
             TransientServerException("503 Service Unavailable")
         )
         response = self.app.get(
-            f"/update/stream?page={self.page_title}&url={self.page_url}"
+            f"/update/stream?page={self.page_title}&wiki=www.wikidata.org"
         )
         events = self._parse_sse_events(response)
         error_event = events[-1]
@@ -1579,7 +1576,7 @@ class UpdateTests(PagesProcessorTests):
             ProcessingException("Bad config")
         )
         response = self.app.get(
-            f"/update/stream?page={self.page_title}&url={self.page_url}"
+            f"/update/stream?page={self.page_title}&wiki=www.wikidata.org"
         )
         events = self._parse_sse_events(response)
         error_event = events[-1]
@@ -1593,7 +1590,7 @@ class UpdateTests(PagesProcessorTests):
             RuntimeError("unexpected")
         )
         response = self.app.get(
-            f"/update/stream?page={self.page_title}&url={self.page_url}"
+            f"/update/stream?page={self.page_title}&wiki=www.wikidata.org"
         )
         events = self._parse_sse_events(response)
         error_event = events[-1]
@@ -1607,12 +1604,8 @@ class UpdateTests(PagesProcessorTests):
         response = self.app.get(
             f"/update?page={self.page_title}&url={self.page_url}&nostream"
         )
-        self.mock_pages_processor.assert_called_once_with(self.base_url)
-        self.mock_pages_processor.return_value.process_one_page.assert_called_once_with(
-            page_title=self.page_title
-        )
-        message = f"Updated page {self.linked_page}"
-        self.assertSuccessPage(response, message)
+        self.assertEqual(response.status_code, 422)
+        self.assertIn("url=", response.get_data(as_text=True))
 
     def test_update_success_wiki_param(self):
         response = self.app.get(
@@ -1630,7 +1623,7 @@ class UpdateTests(PagesProcessorTests):
             ProcessingException
         )
         response = self.app.get(
-            f"/update?page={self.page_title}&url={self.page_url}&nostream"
+            f"/update?page={self.page_title}&wiki=www.wikidata.org&nostream"
         )
         self.mock_pages_processor.assert_called_once_with(self.base_url)
         self.mock_pages_processor.return_value.process_one_page.assert_called_once_with(
@@ -1642,7 +1635,7 @@ class UpdateTests(PagesProcessorTests):
     def test_update_error_unknown_exception(self):
         self.mock_pages_processor.return_value.process_one_page.side_effect = ValueError
         response = self.app.get(
-            f"/update?page={self.page_title}&url={self.page_url}&nostream"
+            f"/update?page={self.page_title}&wiki=www.wikidata.org&nostream"
         )
         self.mock_pages_processor.assert_called_once_with(self.base_url)
         self.mock_pages_processor.return_value.process_one_page.assert_called_once_with(
@@ -1656,7 +1649,7 @@ class UpdateTests(PagesProcessorTests):
             QueryException("Error", "SELECT X")
         )
         response = self.app.get(
-            f"/update?page={self.page_title}&url={self.page_url}&nostream"
+            f"/update?page={self.page_title}&wiki=www.wikidata.org&nostream"
         )
         self.mock_pages_processor.assert_called_once_with(self.base_url)
         self.mock_pages_processor.return_value.process_one_page.assert_called_once_with(
@@ -1687,7 +1680,7 @@ class UpdateTests(PagesProcessorTests):
     def test_update_success_meta(self):
         page_url = f"https://meta.wikimedia.org/wiki/{self.page_title}"
         response = self.app.get(
-            f"/update?page={self.page_title}&url={page_url}&nostream"
+            f"/update?page={self.page_title}&wiki=meta.wikimedia.org&nostream"
         )
         self.mock_pages_processor.assert_called_once_with(
             "https://meta.wikimedia.org/wiki/"
@@ -1745,12 +1738,19 @@ class QueriesTests(PagesProcessorTests):
         }
 
     def test_queries_success(self):
+        response = self.app.get(
+            f"/queries?page={self.page_title}&url={self.page_url}&column=P1&grouping=Q2"
+        )
+        self.assertEqual(response.status_code, 422)
+        self.assertIn("url=", response.get_data(as_text=True))
+
+    def test_queries_success_wiki_param(self):
         self.mock_pages_processor.return_value.make_stats_object_for_page_title.return_value = self.mock_property_statistics
         self.mock_property_statistics.get_queries_for_column.return_value = (
             self._make_query_data(self.column_P1)
         )
         response = self.app.get(
-            f"/queries?page={self.page_title}&url={self.page_url}&column=P1&grouping=Q2"
+            f"/queries?page={self.page_title}&wiki=www.wikidata.org&column=P1&grouping=Q2"
         )
         self.mock_pages_processor.assert_called_once_with(self.base_url)
         self.mock_pages_processor.return_value.make_stats_object_for_page_title.assert_called_once_with(
@@ -1769,20 +1769,6 @@ class QueriesTests(PagesProcessorTests):
         )
         self.assertPresent(expected_body, content)
 
-    def test_queries_success_wiki_param(self):
-        self.mock_pages_processor.return_value.make_stats_object_for_page_title.return_value = self.mock_property_statistics
-        self.mock_property_statistics.get_queries_for_column.return_value = (
-            self._make_query_data(self.column_P1)
-        )
-        response = self.app.get(
-            f"/queries?page={self.page_title}&wiki=www.wikidata.org&column=P1&grouping=Q2"
-        )
-        self.mock_pages_processor.assert_called_once_with(self.base_url)
-        self.mock_pages_processor.return_value.make_stats_object_for_page_title.assert_called_once_with(
-            page_title=self.page_title
-        )
-        self.assertEqual(response.status_code, 200)
-
     def test_queries_button_hrefs(self):
         # The button→query wiring: each engine's positive/negative button must
         # point at its own query and endpoint (a positive/negative swap or a
@@ -1794,7 +1780,7 @@ class QueriesTests(PagesProcessorTests):
             )
         )
         response = self.app.get(
-            f"/queries?page={self.page_title}&url={self.page_url}&column=P1&grouping=Q2"
+            f"/queries?page={self.page_title}&wiki=www.wikidata.org&column=P1&grouping=Q2"
         )
         content = response.get_data(as_text=True)
         # Bind each query to its button polarity: the positive query must land
@@ -1846,7 +1832,7 @@ class QueriesTests(PagesProcessorTests):
                     self._make_query_data(col)
                 )
                 response = self.app.get(
-                    f"/queries?page={self.page_title}&url={self.page_url}&column={col.get_key()}&grouping=Q2"
+                    f"/queries?page={self.page_title}&wiki=www.wikidata.org&column={col.get_key()}&grouping=Q2"
                 )
                 content = response.get_data(as_text=True)
                 self.assertPresent(
@@ -1860,7 +1846,7 @@ class QueriesTests(PagesProcessorTests):
             self._make_query_data(self.column_P1)
         )
         response = self.app.get(
-            f"/queries?page={self.page_title}&url={self.page_url}&column=P1&grouping=Q2"
+            f"/queries?page={self.page_title}&wiki=www.wikidata.org&column=P1&grouping=Q2"
         )
         content = response.get_data(as_text=True)
         for label in [
@@ -1881,7 +1867,7 @@ class QueriesTests(PagesProcessorTests):
             self._make_query_data(self.column_P1)
         )
         response = self.app.get(
-            f"/queries?page={self.page_title}&url={self.page_url}&column=P1&grouping=Q2"
+            f"/queries?page={self.page_title}&wiki=www.wikidata.org&column=P1&grouping=Q2"
         )
         content = response.get_data(as_text=True)
         self.assertPresent('class="btn btn-primary text-start"', content)
@@ -1895,7 +1881,7 @@ class QueriesTests(PagesProcessorTests):
             self._make_query_data(self.column_P1)
         )
         response = self.app.get(
-            f"/queries?page={self.page_title}&url={self.page_url}&column=P1&grouping=None"
+            f"/queries?page={self.page_title}&wiki=www.wikidata.org&column=P1&grouping=None"
         )
         self.mock_pages_processor.assert_called_once_with(self.base_url)
         self.mock_pages_processor.return_value.make_stats_object_for_page_title.assert_called_once_with(
@@ -1920,7 +1906,7 @@ class QueriesTests(PagesProcessorTests):
             self._make_query_data(self.column_P1)
         )
         response = self.app.get(
-            f"/queries?page={self.page_title}&url={self.page_url}&property=P1&grouping="
+            f"/queries?page={self.page_title}&wiki=www.wikidata.org&property=P1&grouping="
         )
         self.mock_pages_processor.assert_called_once_with(self.base_url)
         self.mock_pages_processor.return_value.make_stats_object_for_page_title.assert_called_once_with(
@@ -1941,7 +1927,7 @@ class QueriesTests(PagesProcessorTests):
     def test_queries_error_processing_exception(self):
         self.mock_pages_processor.return_value.make_stats_object_for_page_title.side_effect = ProcessingException
         response = self.app.get(
-            f"/queries?page={self.page_title}&url={self.page_url}&property=P1&grouping=Q2"
+            f"/queries?page={self.page_title}&wiki=www.wikidata.org&property=P1&grouping=Q2"
         )
         self.mock_pages_processor.assert_called_once_with(self.base_url)
         self.mock_pages_processor.return_value.make_stats_object_for_page_title.assert_called_once_with(
@@ -1953,7 +1939,7 @@ class QueriesTests(PagesProcessorTests):
     def test_queries_error_unknown_exception(self):
         self.mock_pages_processor.return_value.make_stats_object_for_page_title.side_effect = ValueError
         response = self.app.get(
-            f"/queries?page={self.page_title}&url={self.page_url}&property=P1&grouping=Q2"
+            f"/queries?page={self.page_title}&wiki=www.wikidata.org&property=P1&grouping=Q2"
         )
         self.mock_pages_processor.assert_called_once_with(self.base_url)
         self.mock_pages_processor.return_value.make_stats_object_for_page_title.assert_called_once_with(
@@ -1967,7 +1953,7 @@ class QueriesTests(PagesProcessorTests):
             "maxlag"
         )
         response = self.app.get(
-            f"/queries?page={self.page_title}&url={self.page_url}&property=P1&grouping=Q2"
+            f"/queries?page={self.page_title}&wiki=www.wikidata.org&property=P1&grouping=Q2"
         )
         self.assertEqual(response.status_code, 503)
         contents = response.get_data(as_text=True)
@@ -1981,7 +1967,7 @@ class QueriesTests(PagesProcessorTests):
             self._make_query_data(self.column_P1)
         )
         response = self.app.get(
-            f"/queries?page={self.page_title}&url={self.page_url}&column=P1&grouping=UNKNOWN_VALUE"
+            f"/queries?page={self.page_title}&wiki=www.wikidata.org&column=P1&grouping=UNKNOWN_VALUE"
         )
         self.mock_pages_processor.assert_called_once_with(self.base_url)
         self.mock_pages_processor.return_value.make_stats_object_for_page_title.assert_called_once_with(
@@ -2007,7 +1993,7 @@ class QueriesTests(PagesProcessorTests):
             )
         )
         response = self.app.get(
-            f"/queries?page={self.page_title}&url={self.page_url}&column=P1&grouping=Q2&format=json"
+            f"/queries?page={self.page_title}&wiki=www.wikidata.org&column=P1&grouping=Q2&format=json"
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.content_type, "application/json")
@@ -2030,7 +2016,7 @@ class QueriesTests(PagesProcessorTests):
             "bad config"
         )
         response = self.app.get(
-            f"/queries?page={self.page_title}&url={self.page_url}&column=P1&grouping=Q2&format=json"
+            f"/queries?page={self.page_title}&wiki=www.wikidata.org&column=P1&grouping=Q2&format=json"
         )
         self.assertEqual(response.status_code, 422)
         self.assertEqual(response.content_type, "application/json")
@@ -2041,7 +2027,7 @@ class QueriesTests(PagesProcessorTests):
             "boom"
         )
         response = self.app.get(
-            f"/queries?page={self.page_title}&url={self.page_url}&column=P1&grouping=Q2&format=json"
+            f"/queries?page={self.page_title}&wiki=www.wikidata.org&column=P1&grouping=Q2&format=json"
         )
         self.assertEqual(response.status_code, 500)
         self.assertEqual(response.content_type, "application/json")
@@ -2052,7 +2038,7 @@ class QueriesTests(PagesProcessorTests):
             "maxlag"
         )
         response = self.app.get(
-            f"/queries?page={self.page_title}&url={self.page_url}&column=P1&grouping=Q2&format=json"
+            f"/queries?page={self.page_title}&wiki=www.wikidata.org&column=P1&grouping=Q2&format=json"
         )
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.content_type, "application/json")

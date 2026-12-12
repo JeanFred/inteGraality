@@ -100,12 +100,12 @@ class ResolveWikiTest(unittest.TestCase):
             self.assertEqual(hostname, host)
             self.assertEqual(base_url, expected_base)
 
-    def test_url_param_fallback(self):
-        hostname, base_url = resolve_wiki(url="https://www.wikidata.org/wiki/Foo")
-        self.assertEqual(hostname, "www.wikidata.org")
-        self.assertEqual(base_url, "https://www.wikidata.org/wiki/")
+    def test_url_param_rejected(self):
+        with self.assertRaises(UnsupportedWikiException) as ctx:
+            resolve_wiki(url="https://www.wikidata.org/wiki/Foo")
+        self.assertIn("url=", str(ctx.exception))
 
-    def test_wiki_takes_precedence_over_url(self):
+    def test_wiki_param_ignores_url_when_both_given(self):
         hostname, _base_url = resolve_wiki(
             wiki="commons.wikimedia.org",
             url="https://www.wikidata.org/wiki/Foo",
@@ -116,14 +116,6 @@ class ResolveWikiTest(unittest.TestCase):
         for host in ["evil.example", "wikidata.org", "https://www.wikidata.org/wiki/"]:
             with self.assertRaises(UnsupportedWikiException):
                 resolve_wiki(wiki=host)
-
-    def test_rejects_disallowed_host_via_url(self):
-        with self.assertRaises(UnsupportedWikiException):
-            resolve_wiki(url="https://evil.example/wiki/Foo")
-
-    def test_rejects_bytes_url(self):
-        with self.assertRaises(UnsupportedWikiException):
-            resolve_wiki(url=b"https://evil.example/wiki/")
 
     def test_rejects_neither_param(self):
         with self.assertRaises(UnsupportedWikiException):

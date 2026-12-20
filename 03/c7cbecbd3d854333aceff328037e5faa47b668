@@ -1,0 +1,19 @@
+integraality/templates/report_card/heatseekers.html
+  h_bc010f8da910ff 137-139
+integraality/templates/report_card/top.html
+  h_bc010f8da910ff 139-141
+security-insights.yml
+  h_bc010f8da910ff 1-15,18-29,32-38,41-47,58-67,80,93,97-98,118-124,128-134
+  h_bc010f8da910ff 30-31,40,50-53,55-57,81-92,94-96,99-117,125-127
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "03c7cbecbd3d854333aceff328037e5faa47b668",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

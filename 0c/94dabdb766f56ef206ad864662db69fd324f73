@@ -1,0 +1,22 @@
+.pre-commit-config.yaml
+  h_bc010f8da910ff 11,25,36,53,92
+.github/workflows/ci.yml
+  h_bc010f8da910ff 49-57
+pyproject.toml
+  h_bc010f8da910ff 49
+integraality/report_card/data.py
+  h_bc010f8da910ff 1-95
+integraality/tests/test_report_card_data.py
+  h_bc010f8da910ff 1-125
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0c94dabdb766f56ef206ad864662db69fd324f73",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

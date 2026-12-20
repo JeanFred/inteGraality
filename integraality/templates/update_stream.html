@@ -2,12 +2,8 @@
 {% block content %}
     <h3>Updating <a href="{{ page_url }}">{{ page_title }}</a></h3>
     <noscript>
-        <div class="alert alert-info">
-            <p>This page requires JavaScript for real-time progress updates.</p>
-            <p>
-                <a href="{{ url_for('update', wiki=wiki_hostname, page=page_title, nostream='') }}"
-                >Run the update without JavaScript</a>
-            </p>
+        <div class="alert alert-warning">
+            <p>This page requires JavaScript. To update a dashboard without a browser, wait for the weekly update job.</p>
         </div>
     </noscript>
     <style>

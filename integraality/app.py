@@ -46,7 +46,6 @@ from .pages_processor import (
 )
 from .sparql_utils import (
     QLeverSparqlQueryEngine,
-    QueryException,
     SparqlEngineBuilder,
     add_prefixes_to_query,
 )
@@ -706,8 +705,6 @@ def update():
             ),
             422,
         )
-    if "nostream" in request.args:
-        return _update_sync(base_url, page_title, page_url)
     return render_template(
         "update_stream.html",
         page_title=page_title,
@@ -716,60 +713,6 @@ def update():
         qlever_ui_url=get_qlever_ui_url(base_url),
         sparql_prefixes=add_prefixes_to_query(""),
     )
-
-
-def _update_sync(base_url, page_title, page_url):
-    try:
-        processor = PagesProcessor(base_url)
-        elapsed_time = processor.process_one_page(page_title)
-        return render_template(
-            "update.html",
-            page_title=page_title,
-            page_url=page_url,
-            elapsed_time=elapsed_time,
-        )
-    except QueryException as e:
-        return (
-            render_template(
-                "update_query_error.html",
-                page_title=page_title,
-                page_url=page_url,
-                error_message=e,
-                query=e.query,
-                qlever_ui_url=get_qlever_ui_url(base_url),
-            ),
-            422,
-        )
-    except TransientServerException as e:
-        return (
-            render_template(
-                "update_transient_error.html",
-                page_title=page_title,
-                page_url=page_url,
-                error_message=e,
-            ),
-            503,
-        )
-    except ProcessingException as e:
-        return (
-            render_template(
-                "update_error.html",
-                page_title=page_title,
-                page_url=page_url,
-                error_message=e,
-            ),
-            422,
-        )
-    except Exception as e:
-        return (
-            render_template(
-                "update_unknown_error.html",
-                page_title=page_title,
-                page_url=page_url,
-                error_message=traceback.format_exception(type(e), e, e.__traceback__),
-            ),
-            500,
-        )
 
 
 @app.route("/update/stream")

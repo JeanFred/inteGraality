@@ -17,7 +17,7 @@ from ..app import (
 )
 from ..dashboard_registry import DashboardRegistry
 from ..pages_processor import ProcessingException, TransientServerException
-from ..sparql_utils import QueryException, QueryTimeoutException
+from ..sparql_utils import QueryTimeoutException
 
 
 class _RunStripTicks(HTMLParser):
@@ -1599,97 +1599,6 @@ class UpdateTests(PagesProcessorTests):
         self.assertEqual(error_event["error_category"], "error")
         self.assertIn("unexpected", error_event["message"])
         self.assertIn("traceback", error_event)
-
-    def test_update_success(self):
-        response = self.app.get(
-            f"/update?page={self.page_title}&url={self.page_url}&nostream"
-        )
-        self.assertEqual(response.status_code, 422)
-        self.assertIn("url=", response.get_data(as_text=True))
-
-    def test_update_success_wiki_param(self):
-        response = self.app.get(
-            f"/update?page={self.page_title}&wiki=www.wikidata.org&nostream"
-        )
-        self.mock_pages_processor.assert_called_once_with(self.base_url)
-        self.mock_pages_processor.return_value.process_one_page.assert_called_once_with(
-            page_title=self.page_title
-        )
-        message = f"Updated page {self.linked_page}"
-        self.assertSuccessPage(response, message)
-
-    def test_update_error_processing_exception(self):
-        self.mock_pages_processor.return_value.process_one_page.side_effect = (
-            ProcessingException
-        )
-        response = self.app.get(
-            f"/update?page={self.page_title}&wiki=www.wikidata.org&nostream"
-        )
-        self.mock_pages_processor.assert_called_once_with(self.base_url)
-        self.mock_pages_processor.return_value.process_one_page.assert_called_once_with(
-            page_title=self.page_title
-        )
-        message = f"<p>Something went wrong when updating page {self.linked_page}. Please check your configuration.</p>"
-        self.assertErrorPage(response, message, expected_status=422)
-
-    def test_update_error_unknown_exception(self):
-        self.mock_pages_processor.return_value.process_one_page.side_effect = ValueError
-        response = self.app.get(
-            f"/update?page={self.page_title}&wiki=www.wikidata.org&nostream"
-        )
-        self.mock_pages_processor.assert_called_once_with(self.base_url)
-        self.mock_pages_processor.return_value.process_one_page.assert_called_once_with(
-            page_title=self.page_title
-        )
-        message = f"<p>Something catastrophic happened when processing page {self.linked_page}.</p>"
-        self.assertErrorPage(response, message, expected_status=500)
-
-    def test_update_error_query_exception(self):
-        self.mock_pages_processor.return_value.process_one_page.side_effect = (
-            QueryException("Error", "SELECT X")
-        )
-        response = self.app.get(
-            f"/update?page={self.page_title}&wiki=www.wikidata.org&nostream"
-        )
-        self.mock_pages_processor.assert_called_once_with(self.base_url)
-        self.mock_pages_processor.return_value.process_one_page.assert_called_once_with(
-            page_title=self.page_title
-        )
-        expected = (
-            '<p>Something went wrong when updating page <a href="https://www.wikidata.org/wiki/Foo">Foo</a>.</p>\n'
-            "<p>The following SPARQL query timed out or returned no result:</p>\n"
-            "<pre><code>SELECT X</code></pre>\n"
-        )
-        self.assertErrorPage(response, expected, expected_status=422)
-        self.assertErrorPage(
-            response,
-            '<a class="btn btn-primary" href="https://query.wikidata.org/#SELECT X">Try it in Wikidata Query Service</a>',
-            expected_status=422,
-        )
-        self.assertErrorPage(
-            response,
-            '<a class="btn btn-success" href="https://query-next.wikidata.org/#SELECT X">Try it in WDQSv2</a>',
-            expected_status=422,
-        )
-        self.assertErrorPage(
-            response,
-            '<a class="btn btn-info" href="https://qlever.dev/wikidata/?query=',
-            expected_status=422,
-        )
-
-    def test_update_success_meta(self):
-        page_url = f"https://meta.wikimedia.org/wiki/{self.page_title}"
-        response = self.app.get(
-            f"/update?page={self.page_title}&wiki=meta.wikimedia.org&nostream"
-        )
-        self.mock_pages_processor.assert_called_once_with(
-            "https://meta.wikimedia.org/wiki/"
-        )
-        self.mock_pages_processor.return_value.process_one_page.assert_called_once_with(
-            page_title=self.page_title
-        )
-        message = f'Updated page <a href="{page_url}">{self.page_title}</a>'
-        self.assertSuccessPage(response, message)
 
 
 class QueriesTests(PagesProcessorTests):

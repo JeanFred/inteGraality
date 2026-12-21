@@ -1,0 +1,16 @@
+requirements.txt
+  h_bc010f8da910ff 119-121
+uv.lock
+  h_bc010f8da910ff 307,309,311
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a845d64f338478379a8af8be9fc22ff0f4cbd4d6",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

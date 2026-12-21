@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.3.3
         with:
-          python-version: "3.11"
+          python-version: "3.13"
       - run: uv lock --check
       - name: Check query snapshots are up to date
         run: |
@@ -52,7 +52,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.3.3
         with:
-          python-version: "3.11"
+          python-version: "3.13"
       - run: uv audit
 
   typecheck:
@@ -61,5 +61,5 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.3.3
         with:
-          python-version: "3.11"
+          python-version: "3.13"
       - run: uv check

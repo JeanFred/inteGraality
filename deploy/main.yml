@@ -19,7 +19,7 @@
     db_charset: utf8mb4
     db_collation: utf8mb4_unicode_ci
 
-    runtime_image: python3.11
+    runtime_image: python3.13
 
     jobs:
       - name: weekly-update-wikidata

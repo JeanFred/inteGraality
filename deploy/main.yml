@@ -67,6 +67,7 @@
         chdir: "{{ checkout_path }}"
       register: deploy_messages
       changed_when: true
+      tags: sal
       listen: Log deploy to SAL
 
     - name: Send deploy messages to Server Admin Log
@@ -76,6 +77,7 @@
       loop_control:
         pause: 1
       changed_when: true
+      tags: sal
       listen: Log deploy to SAL
 
     - name: Load Toolforge jobs from file

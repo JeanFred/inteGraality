@@ -1,0 +1,32 @@
+integraality/tests/test_app.py
+  h_bc010f8da910ff 20
+integraality/templates/update_stream.html
+  h_bc010f8da910ff 4-5,7-8
+.github/workflows/ci.yml
+  h_bc010f8da910ff 30,55,64
+.python-version
+  h_bc010f8da910ff 1
+conf/Dockerfile.web
+  h_bc010f8da910ff 1
+deploy/main.yml
+  h_bc010f8da910ff 22
+pyproject.toml
+  h_bc010f8da910ff 4,7,11
+requirements-dev.txt
+  h_bc010f8da910ff 8-20,22-23,25-28
+requirements.txt
+  h_bc010f8da910ff 15,17-19,22-23,29-33,36,40-44,47-50,63-65,79-83,85-99,104-107,109-117,121-124,156,158-161
+uv.lock
+  h_bc010f8da910ff 3,29-49,93-111,178,198,242-261,264-280,287-294,297-305,443-455
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a34a9ea4503d41e0734d99bfc1ec17fbfadf2468",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

@@ -39,6 +39,9 @@ lint.ignore = [
 ]
 lint.per-file-ignores."integraality/tests/*.py" = [ "S101" ]
 
+[tool.ty]
+src.include = [ "integraality" ]
+
 [tool.pytest]
 ini_options.addopts = "-m 'not functional' --disable-socket"
 ini_options.markers = [

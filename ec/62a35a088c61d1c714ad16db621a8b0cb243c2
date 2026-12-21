@@ -1,0 +1,28 @@
+requirements-dev.txt
+  h_bc010f8da910ff 8-20,22-23,25-28
+pyproject.toml
+  h_bc010f8da910ff 4,7
+.python-version
+  h_bc010f8da910ff 1
+requirements.txt
+  h_bc010f8da910ff 15,17-19,22-23,29-33,36,40-44,47-50,77-81,83-97,103-111
+.github/workflows/ci.yml
+  h_bc010f8da910ff 30,55,64
+uv.lock
+  h_bc010f8da910ff 3,29-49,93-111,240-259,268-275
+deploy/main.yml
+  h_bc010f8da910ff 22
+conf/Dockerfile.web
+  h_bc010f8da910ff 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ec62a35a088c61d1c714ad16db621a8b0cb243c2",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

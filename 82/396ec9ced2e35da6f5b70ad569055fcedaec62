@@ -1,0 +1,14 @@
+pyproject.toml
+  h_bc010f8da910ff 42-44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "82396ec9ced2e35da6f5b70ad569055fcedaec62",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+integraality/templates/update_stream.html
+  h_bc010f8da910ff 5-7
+integraality/tests/test_app.py
+  h_bc010f8da910ff 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "31f549f16f3f8eb85b5c1fe2e017c75b9cd8e1ff",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

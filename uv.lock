@@ -175,6 +175,7 @@ version = "0.0.1"
 source = { virtual = "." }
 dependencies = [
     { name = "flask" },
+    { name = "mwoauth2", extra = ["flask"] },
     { name = "mwparserfromhell" },
     { name = "pymysql" },
     { name = "pywikibot" },
@@ -194,6 +195,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "flask" },
+    { name = "mwoauth2", extras = ["flask"], specifier = ">=1.0.0" },
     { name = "mwparserfromhell" },
     { name = "pymysql" },
     { name = "pywikibot" },
@@ -260,6 +262,23 @@ wheels = [
 ]
 
 [[package]]
+name = "mwoauth2"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "requests-oauthlib" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d1/a9/38434efc058396e30efd4911170bf68e2ab5d640f317721e21c7e21cee91/mwoauth2-1.0.0.tar.gz", hash = "sha256:b85fb57ba7361233ab4cd48120fca0d7ac4c2c37b8ec01e15e3e66e0fdd1b6e9", size = 19112, upload-time = "2026-11-29T17:46:54.633Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ac/0e/1a478432d78115cb3614904a9b405e656a81cb6983aa76b959cd1ff46e16/mwoauth2-1.0.0-py3-none-any.whl", hash = "sha256:23fc9e3ff8d9839af788b2a84f14bcb33373039e3633d08664396e4694b3fc26", size = 11133, upload-time = "2026-11-29T17:46:55.298Z" },
+]
+
+[package.optional-dependencies]
+flask = [
+    { name = "flask" },
+]
+
+[[package]]
 name = "mwparserfromhell"
 version = "0.7.3"
 source = { registry = "https://pypi.org/simple" }
@@ -273,6 +292,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/86/fa/d07c4a8f352dc512e15a24521c257842ce15048ae93aabd120e464c1bc3e/mwparserfromhell-0.7.3-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:13def0a9c4ede272d5c160a0d9fd7e63466bada6c0e8c0ff07add9991449e842", size = 253020, upload-time = "2026-12-09T02:46:15.451Z" },
     { url = "https://files.pythonhosted.org/packages/b1/4b/0d1b70e0d9aa37e52cf1a243b85c14590689acbce7bfa4afa0880b1f6540/mwparserfromhell-0.7.3-cp313-cp313-win32.whl", hash = "sha256:62f139a2b2231b84ed5dbdbd3a07fa5b07199f8edbf13da532ed0776954f69e6", size = 153427, upload-time = "2026-12-09T02:46:16.521Z" },
     { url = "https://files.pythonhosted.org/packages/a3/5b/46f79fa18fff705977f518b5325d765bddb0251ceaa3fda3ef2fa79b05d4/mwparserfromhell-0.7.3-cp313-cp313-win_amd64.whl", hash = "sha256:8740e48814247933957128d49e335b4a6fc756531254daf1d99048fc6c36db45", size = 155818, upload-time = "2026-12-09T02:46:17.655Z" },
+]
+
+[[package]]
+name = "oauthlib"
+version = "4.0.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/33/17/2bb072de0b990303c985f26869fd47bb179024a051f47e7f9d208eb92f8e/oauthlib-4.0.1.tar.gz", hash = "sha256:3d73febdb6faa00f277c81fb04be7b7586fb96fc3b7f0b9c772dada69a25ede7", size = 191219, upload-time = "2026-10-31T09:52:58.008Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/df/ef/3b8adde1b32a6f540758bff734d3442c621734c83708e5f02b0ba2f43b84/oauthlib-4.0.1-py3-none-any.whl", hash = "sha256:498a298876e996301950a5b053d12c31628bb7b895db03666430c69ce182eb61", size = 161934, upload-time = "2026-10-31T09:52:56.206Z" },
 ]
 
 [[package]]
@@ -410,6 +438,19 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/ac/c3/e2a2b89f2d3e2179abd6d00ebd70bff6273f37fb3e0cc209f48b39d00cbf/requests-2.34.2.tar.gz", hash = "sha256:f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed", size = 142856, upload-time = "2026-05-14T19:25:27.735Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a0/f4/c67b0b3f1b9245e8d266f0f112c500d50e5b4e83cb6f3b71b6528104182a/requests-2.34.2-py3-none-any.whl", hash = "sha256:2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0", size = 73075, upload-time = "2026-05-14T19:25:26.443Z" },
+]
+
+[[package]]
+name = "requests-oauthlib"
+version = "2.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "oauthlib" },
+    { name = "requests" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/42/f2/05f29bc3913aea15eb670be136045bf5c5bbf4b99ecb839da9b422bb2c85/requests-oauthlib-2.0.0.tar.gz", hash = "sha256:b3dffaebd884d8cd778494369603a9e7b58d29111bf6b41bdc2dcd87203af4e9", size = 55650, upload-time = "2024-03-22T20:32:29.939Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3b/5d/63d4ae3b9daea098d5d6f5da83984853c1bbacd5dc826764b249fe119d24/requests_oauthlib-2.0.0-py2.py3-none-any.whl", hash = "sha256:7dd8a5c40426b779b0868c404bdef9768deccf22749cde15852df527e6269b36", size = 24179, upload-time = "2024-03-22T20:32:28.055Z" },
 ]
 
 [[package]]

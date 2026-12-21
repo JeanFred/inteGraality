@@ -8,6 +8,7 @@ classifiers = [
 ]
 dependencies = [
   "flask",
+  "mwoauth2[flask]>=1",
   "mwparserfromhell",
   "pymysql",
   "pywikibot",

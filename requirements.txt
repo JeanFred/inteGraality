@@ -99,16 +99,16 @@ markupsafe==3.0.4 \
     #   flask
     #   jinja2
     #   werkzeug
-mwparserfromhell==0.7.2 \
-    --hash=sha256:0661642c78f8d13369d09401a5c4240f4c91b5af1317e66d7f6270b8b0aecd85 \
-    --hash=sha256:4ed1d61927d0ad618352732dc2a2218f3b14e19a6ee6e490b42a6ed535acc301 \
-    --hash=sha256:52f193b59c1b6109b210ad85536ce3c569861c3bb9da7b1875618d8ba54c396f \
-    --hash=sha256:535c2e8b9aedf3b00fbbb9942df4a659bc66dfb8feb6fca114e97cef48d64680 \
-    --hash=sha256:6032df04279c38b9eaaa332a608dd8241aa31f6f034d6ecdba1b4582fbb548b9 \
-    --hash=sha256:6316f6bd1ca8451b312399b44b0b75096981f0fe92fbea108bade29af66bea9b \
-    --hash=sha256:b5345e6b42db45d48162c7bad9b2ce71b6a5ba2e2dea3987eb82b991e5cb9918 \
-    --hash=sha256:f4193072e9ea93b9e88f772f60a02125c0602d32890d0bbdcb275ed58c8b3763 \
-    --hash=sha256:fef24a97b0b08f02646be2e018284884f8e6cb9740eea60a10404b5369c04ef6
+mwparserfromhell==0.7.3 \
+    --hash=sha256:03327fef2baf7d3ff08801ebc36ad269db837c2157dcfc4eb6e74a51f6c555f9 \
+    --hash=sha256:0682f6009fa8e1b2c7832f716ea4cddfe7f496fd86f33560dc5b0ba65cd12581 \
+    --hash=sha256:13def0a9c4ede272d5c160a0d9fd7e63466bada6c0e8c0ff07add9991449e842 \
+    --hash=sha256:62f139a2b2231b84ed5dbdbd3a07fa5b07199f8edbf13da532ed0776954f69e6 \
+    --hash=sha256:72a5382ec74afd9a7f851fe0d6319680e0596ad578c9abd4bb6b70eb33effdf1 \
+    --hash=sha256:8740e48814247933957128d49e335b4a6fc756531254daf1d99048fc6c36db45 \
+    --hash=sha256:d3247feeffe9c92a27df1b6d528b84bc8f3c38fecc16ef20f68a2c9a3ba6cdad \
+    --hash=sha256:e60aca3ee0661941dd9dc02bac1bbfcc3a01abc73d6139f327764f37d8c13188 \
+    --hash=sha256:e94bb2e4ea5ab28d8849acc2df08dcc760e73b809aa80e659fbb98ea75e817d6
     # via
     #   integraality
     #   pywikibot

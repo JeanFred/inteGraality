@@ -1,0 +1,14 @@
+deploy/main.yml
+  h_bc010f8da910ff 70,80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "785c1081ca5ba5b2d34d90ac4ffcdbe61025e80f",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

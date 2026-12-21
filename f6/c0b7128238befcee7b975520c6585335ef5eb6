@@ -1,0 +1,14 @@
+bin/deploy-to-toolforge.sh
+  h_bc010f8da910ff 5,8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f6c0b7128238befcee7b975520c6585335ef5eb6",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

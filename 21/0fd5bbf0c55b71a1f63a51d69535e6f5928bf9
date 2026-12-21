@@ -1,0 +1,14 @@
+integraality/templates/oauth_login.html
+  h_bc010f8da910ff 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "210fd5bbf0c55b71a1f63a51d69535e6f5928bf9",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

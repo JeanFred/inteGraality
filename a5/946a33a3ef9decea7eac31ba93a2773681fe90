@@ -1,0 +1,18 @@
+pyproject.toml
+  h_bc010f8da910ff 11
+requirements.txt
+  h_bc010f8da910ff 63-65,104-107,121-124,156,158-161
+uv.lock
+  h_bc010f8da910ff 178,198,264-280,297-305,443-455
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a5946a33a3ef9decea7eac31ba93a2773681fe90",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

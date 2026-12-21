@@ -1,0 +1,18 @@
+requirements-dev.txt
+  h_bc010f8da910ff 7-28,37-39
+requirements.txt
+  h_bc010f8da910ff 7-9,11-50,52-54,56-58,64-66,115-117,125-127,151-153
+uv.lock
+  h_bc010f8da910ff 16,18,20,25,27,29-66,71,73,75,89,91,93-112,117,119,121,156,158,160,280,282,284,316,318,320,440,442,444
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "22981791c28b11439341d35262ddfd3d5f22256b",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

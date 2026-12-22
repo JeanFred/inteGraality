@@ -1,0 +1,14 @@
+docker-compose.yml
+  h_bc010f8da910ff 8-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "84b7ba2d50fe4f866b8c425828e6f0634310ece5",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

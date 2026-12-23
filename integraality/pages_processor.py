@@ -230,7 +230,7 @@ class PagesProcessor:
             raise ConfigException(e) from e
         return stats, config.grouping_link_mode, config_facets
 
-    def process_page(self, page, trigger_source="CRON"):
+    def process_page(self, page, trigger_source="CRON", triggered_by=None):
         start_time = perf_counter()
         run_context = RunContext()
         try:
@@ -278,6 +278,7 @@ class PagesProcessor:
             self._record_run_ok(
                 page,
                 trigger_source=trigger_source,
+                triggered_by=triggered_by,
                 elapsed_time=elapsed_time,
                 stats=stats,
                 groupings=groupings,
@@ -317,6 +318,7 @@ class PagesProcessor:
             self._record_run_fail(
                 page,
                 trigger_source=trigger_source,
+                triggered_by=triggered_by,
                 elapsed_time=perf_counter() - start_time,
                 exc=e,
                 sparql_engine=run_context.sparql_engine,
@@ -419,11 +421,13 @@ class PagesProcessor:
         report_groupings,
         revision_id,
         configuration_id=None,
+        triggered_by=None,
     ):
         """Record a successful run. Best-effort: never break the crawl."""
         run = RunResult.ok(
             revision_id=revision_id,
             trigger_source=trigger_source,
+            triggered_by=triggered_by,
             duration_ms=int(elapsed_time * 1000),
             sparql_engine=stats.get_sparql_engine_name(),
             entity_total=stats.get_entity_total(report_groupings),
@@ -479,6 +483,7 @@ class PagesProcessor:
         exc,
         sparql_engine=None,
         configuration_id=None,
+        triggered_by=None,
     ):
         """Record a failed run. Best-effort: never mask the original error."""
         category = getattr(exc, "error_category", None)
@@ -493,6 +498,7 @@ class PagesProcessor:
         run = RunResult.fail(
             error_category=category.value if category else ErrorCategory.ERROR.value,
             trigger_source=trigger_source,
+            triggered_by=triggered_by,
             duration_ms=int(elapsed_time * 1000),
             error_detail=str(exc)[:2000],
             sparql_engine=sparql_engine,
@@ -664,14 +670,16 @@ class PagesProcessor:
             except Exception as e:
                 logger.error("Unknown error with page %s: %s", page.title(), e)
 
-    def process_one_page(self, page_title):
+    def process_one_page(self, page_title, triggered_by=None):
         logger.info("Processing page %s", page_title)
         try:
             page = pywikibot.Page(self.site, page_title)
             pywikibot.config.max_retries = 5  # ty: ignore[invalid-assignment]
             maxlag = int(os.environ.get("WRITE_MAXLAG", "30"))
             pywikibot.config.write_maxlag = maxlag  # ty: ignore[invalid-assignment]
-            return self.process_page(page, trigger_source="WEB")
+            return self.process_page(
+                page, trigger_source="WEB", triggered_by=triggered_by
+            )
         except (
             pywikibot.exceptions.ApiTimeoutError,
             pywikibot.exceptions.ServerError,

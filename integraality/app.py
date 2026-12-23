@@ -817,9 +817,11 @@ def update_stream():
             422,
         )
 
+    wiki_username = session.get("wiki_username")
+
     def do_update():
         processor = PagesProcessor(base_url)
-        return processor.process_one_page(page_title)
+        return processor.process_one_page(page_title, triggered_by=wiki_username)
 
     return Response(
         run_with_sse(do_update),

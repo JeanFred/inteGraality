@@ -817,6 +817,35 @@ class TestRunRecording(ProcessortTest):
         self.assertIs(_report_groupings, report_groupings)
 
     @patch("integraality.pages_processor.DashboardRegistry")
+    def test_record_run_ok_stores_triggered_by(self, mock_registry_cls):
+        registry = mock_registry_cls.return_value.__enter__.return_value
+        self.processor._record_run_ok(
+            self._dashboard_page(),
+            trigger_source="WEB",
+            triggered_by="WikiUser",
+            elapsed_time=1.0,
+            stats=self._stats(),
+            groupings={},
+            report_groupings=[],
+            revision_id=1,
+        )
+        _page_meta, run, _report_groupings = registry.record_run.call_args[0]
+        self.assertEqual(run.triggered_by, "WikiUser")
+
+    @patch("integraality.pages_processor.DashboardRegistry")
+    def test_record_run_fail_stores_triggered_by(self, mock_registry_cls):
+        registry = mock_registry_cls.return_value.__enter__.return_value
+        self.processor._record_run_fail(
+            self._dashboard_page(),
+            trigger_source="WEB",
+            triggered_by="WikiUser",
+            elapsed_time=0.2,
+            exc=QueryTimeoutException("timeout", query="SELECT ?x"),
+        )
+        _page_meta, run = registry.record_run.call_args[0]
+        self.assertEqual(run.triggered_by, "WikiUser")
+
+    @patch("integraality.pages_processor.DashboardRegistry")
     def test_record_run_fail_derives_category(self, mock_registry_cls):
         registry = mock_registry_cls.return_value.__enter__.return_value
 

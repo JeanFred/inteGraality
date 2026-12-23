@@ -1,0 +1,14 @@
+integraality/schema.sql
+  h_bc010f8da910ff 106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1424115c791445f9b0e330f5eb2f7de2004c7142",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

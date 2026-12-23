@@ -1,0 +1,17 @@
+integraality/templates/base.html
+  h_bc010f8da910ff 137-138,141
+  h_bc010f8da910ff 133-134,139-140
+docker-compose.yml
+  h_bc010f8da910ff 8-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "99791d3e32442ee89924424bc5650096c97ae66a",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

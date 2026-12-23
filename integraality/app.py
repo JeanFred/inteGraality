@@ -94,6 +94,11 @@ def inject_analytics():
     return {"analytics_page": request.endpoint}
 
 
+@app.context_processor
+def inject_auth():
+    return {"wiki_username": session.get("wiki_username")}
+
+
 # Form token for the Main namespace, whose canonical name is the empty string
 # which would otherwise collide with the "All / no filter" empty value.
 MAIN_NAMESPACE_TOKEN = "(Main)"  # noqa: S105

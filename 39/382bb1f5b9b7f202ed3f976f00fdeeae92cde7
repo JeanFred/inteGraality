@@ -1,0 +1,18 @@
+integraality/templates/oauth_callback_error.html
+  h_bc010f8da910ff 1-13
+integraality/app.py
+  h_bc010f8da910ff 18,21,57-74,271-314,894-899
+integraality/tests/test_app.py
+  h_bc010f8da910ff 1604-1693
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "39382bb1f5b9b7f202ed3f976f00fdeeae92cde7",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

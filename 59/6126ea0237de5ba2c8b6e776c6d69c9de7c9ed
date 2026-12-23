@@ -1,0 +1,20 @@
+integraality/tests/test_app.py
+  h_bc010f8da910ff 1499-1535,1549,1551,1556,1558,1572,1574,1582,1586,1596,1600,1609,1613,1622,1626
+integraality/templates/update_stream.html
+  h_bc010f8da910ff 33
+integraality/templates/oauth_login.html
+  h_bc010f8da910ff 1-10
+integraality/app.py
+  h_bc010f8da910ff 5,758-763,779-780,788,794-798
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "596126ea0237de5ba2c8b6e776c6d69c9de7c9ed",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

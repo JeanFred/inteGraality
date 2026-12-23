@@ -70,6 +70,7 @@ class RunResult:
 
     status: str | None = None
     trigger_source: str | None = None
+    triggered_by: str | None = None
     duration_ms: int | None = None
     sparql_engine: str | None = None
     error_category: str | None = None
@@ -87,6 +88,7 @@ class RunResult:
         *,
         revision_id,
         trigger_source,
+        triggered_by=None,
         duration_ms,
         sparql_engine,
         entity_total,
@@ -100,6 +102,7 @@ class RunResult:
             status="OK",
             revision_id=revision_id,
             trigger_source=trigger_source,
+            triggered_by=triggered_by,
             duration_ms=duration_ms,
             sparql_engine=sparql_engine,
             entity_total=entity_total,
@@ -115,6 +118,7 @@ class RunResult:
         *,
         error_category,
         trigger_source,
+        triggered_by=None,
         duration_ms,
         error_detail=None,
         sparql_engine=None,
@@ -125,6 +129,7 @@ class RunResult:
             status="FAIL",
             error_category=error_category,
             trigger_source=trigger_source,
+            triggered_by=triggered_by,
             duration_ms=duration_ms,
             error_detail=error_detail,
             sparql_engine=sparql_engine,
@@ -570,10 +575,10 @@ class DashboardRegistry:
         sql = f"""\
             {verb} INTO dashboard_runs
                 (dashboard_id, wiki_id, finished_at, duration_ms, status,
-                 trigger_source, sparql_engine, error_category, error_detail,
+                 trigger_source, triggered_by, sparql_engine, error_category, error_detail,
                  revision_id, entity_total, grouping_count, column_count,
                  grouping_counts, configuration_id)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         """
         with self.conn.cursor() as cur:
             cur.execute(
@@ -585,6 +590,7 @@ class DashboardRegistry:
                     run.duration_ms,
                     run.status,
                     run.trigger_source,
+                    run.triggered_by,
                     run.sparql_engine,
                     run.error_category,
                     run.error_detail,

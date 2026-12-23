@@ -1,0 +1,18 @@
+integraality/app.py
+  h_bc010f8da910ff 822,824
+integraality/pages_processor.py
+  h_bc010f8da910ff 233,281,321,424,430,486,501,673,680-682
+integraality/tests/test_pages_processor.py
+  h_bc010f8da910ff 819-834
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "491814e2bf4ee8b85a2291d5630b07be176811a5",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

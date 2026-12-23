@@ -103,6 +103,7 @@ CREATE TABLE IF NOT EXISTS dashboard_runs (
     duration_ms INT UNSIGNED DEFAULT NULL,
     status ENUM('OK', 'FAIL') NOT NULL,
     trigger_source ENUM('CRON', 'WEB') DEFAULT NULL,
+    triggered_by VARCHAR(255) DEFAULT NULL,  -- wiki username for WEB runs
     sparql_engine VARCHAR(32) DEFAULT NULL,
     error_category VARCHAR(32) DEFAULT NULL,
     error_detail TEXT DEFAULT NULL,

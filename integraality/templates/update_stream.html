@@ -30,7 +30,7 @@
             var sparqlPrefixes = {{ sparql_prefixes|tojson }};
             var progress = document.getElementById("progress");
             var result = document.getElementById("result");
-            var streamUrl = "/update/stream?wiki=" + encodeURIComponent(wikiHostname) + "&page=" + encodeURIComponent(pageTitle);
+            var streamUrl = "/update/stream?wiki=" + encodeURIComponent(wikiHostname) + "&page=" + encodeURIComponent(pageTitle) + "&token=" + encodeURIComponent({{ nonce|tojson }});
             var source;
 
             function escapeHtml(text) {

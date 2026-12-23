@@ -3,6 +3,7 @@
 
 import logging
 import os
+import secrets
 import threading
 import traceback
 from datetime import UTC, date, datetime, timedelta
@@ -753,6 +754,12 @@ def compare():
 
 @app.route("/update")
 def update():
+    if not oauth.has_access_token():
+        return render_template(
+            "oauth_login.html",
+            next=request.full_path.rstrip("?"),
+            page_title=request.args.get("page"),
+        ), 401
     wiki = request.args.get("wiki")
     url = request.args.get("url")
     page_title = request.args.get("page")
@@ -768,6 +775,9 @@ def update():
             ),
             422,
         )
+    # shortcut: single-slot nonce, only one /update tab can trigger a stream at a time.
+    nonce = secrets.token_urlsafe(16)
+    session["update_nonce"] = nonce
     return render_template(
         "update_stream.html",
         page_title=page_title,
@@ -775,11 +785,17 @@ def update():
         wiki_hostname=hostname,
         qlever_ui_url=get_qlever_ui_url(base_url),
         sparql_prefixes=add_prefixes_to_query(""),
+        nonce=nonce,
     )
 
 
 @app.route("/update/stream")
 def update_stream():
+    if not oauth.has_access_token():
+        return jsonify(error="Unauthorized"), 401
+    nonce = request.args.get("token")
+    if not nonce or nonce != session.pop("update_nonce", None):
+        return jsonify(error="Invalid or expired token"), 403
     wiki = request.args.get("wiki")
     url = request.args.get("url")
     page_title = request.args.get("page")

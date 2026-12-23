@@ -1496,9 +1496,42 @@ class PagesProcessorTests(AppTests):
 
 
 class UpdateTests(PagesProcessorTests):
+    def setUp(self):
+        super().setUp()
+        patcher_oauth = patch(
+            "integraality.app.oauth.has_access_token", return_value=True
+        )
+        self.mock_oauth = patcher_oauth.start()
+        self.addCleanup(patcher_oauth.stop)
+        self.test_nonce = "test-nonce-abc123"
+
+    def _with_nonce(self):
+        with self.app.session_transaction() as sess:
+            sess["update_nonce"] = self.test_nonce
+
     def _stream_url(self, wiki="www.wikidata.org", page=None):
         page = page or self.page_title
-        return f"/update/stream?page={page}&wiki={wiki}"
+        return f"/update/stream?page={page}&wiki={wiki}&token={self.test_nonce}"
+
+    def test_update_requires_auth(self):
+        self.mock_oauth.return_value = False
+        response = self.app.get(f"/update?page={self.page_title}&wiki=www.wikidata.org")
+        self.assertEqual(response.status_code, 401)
+
+    def test_update_stream_requires_auth(self):
+        self.mock_oauth.return_value = False
+        response = self.app.get(self._stream_url())
+        self.assertEqual(response.status_code, 401)
+
+    def test_update_stream_requires_valid_nonce(self):
+        response = self.app.get(self._stream_url())  # no nonce in session
+        self.assertEqual(response.status_code, 403)
+
+    def test_update_stream_requires_matching_nonce(self):
+        with self.app.session_transaction() as sess:
+            sess["update_nonce"] = "real-nonce"
+        response = self.app.get(self._stream_url())  # sends test_nonce, not real-nonce
+        self.assertEqual(response.status_code, 403)
 
     def test_update_stream_page(self):
         response = self.app.get(f"/update?page={self.page_title}&url={self.page_url}")
@@ -1513,12 +1546,14 @@ class UpdateTests(PagesProcessorTests):
         self.assertIn(self.page_title, contents)
 
     def test_update_stream_endpoint(self):
+        self._with_nonce()
         response = self.app.get(
-            f"/update/stream?page={self.page_title}&url={self.page_url}"
+            f"/update/stream?page={self.page_title}&url={self.page_url}&token={self.test_nonce}"
         )
         self.assertEqual(response.status_code, 422)
 
     def test_update_stream_endpoint_wiki_param(self):
+        self._with_nonce()
         self.mock_pages_processor.return_value.process_one_page.return_value = 1.23
         response = self.app.get(self._stream_url())
         self.assertIn("text/event-stream", response.content_type)
@@ -1534,6 +1569,7 @@ class UpdateTests(PagesProcessorTests):
         return events
 
     def test_update_stream_success_end_to_end(self):
+        self._with_nonce()
         self.mock_pages_processor.return_value.process_one_page.return_value = 4.56
         response = self.app.get(self._stream_url())
         events = self._parse_sse_events(response)
@@ -1543,6 +1579,7 @@ class UpdateTests(PagesProcessorTests):
         self.assertEqual(done_event["result"], 4.56)
 
     def test_update_stream_error_query_exception(self):
+        self._with_nonce()
         self.mock_pages_processor.return_value.process_one_page.side_effect = (
             QueryTimeoutException("Timeout", "SELECT ?x WHERE { ?x wdt:P31 wd:Q5 }")
         )
@@ -1556,6 +1593,7 @@ class UpdateTests(PagesProcessorTests):
         self.assertIn("Timeout", error_event["message"])
 
     def test_update_stream_error_transient_server_exception(self):
+        self._with_nonce()
         self.mock_pages_processor.return_value.process_one_page.side_effect = (
             TransientServerException("503 Service Unavailable")
         )
@@ -1568,6 +1606,7 @@ class UpdateTests(PagesProcessorTests):
         self.assertIn("503", error_event["message"])
 
     def test_update_stream_error_processing_exception(self):
+        self._with_nonce()
         self.mock_pages_processor.return_value.process_one_page.side_effect = (
             ProcessingException("Bad config")
         )
@@ -1580,6 +1619,7 @@ class UpdateTests(PagesProcessorTests):
         self.assertIn("Bad config", error_event["message"])
 
     def test_update_stream_error_unknown_exception(self):
+        self._with_nonce()
         self.mock_pages_processor.return_value.process_one_page.side_effect = (
             RuntimeError("unexpected")
         )

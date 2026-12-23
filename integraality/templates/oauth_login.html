@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+    <h3>Log in to trigger a dashboard update</h3>
+    {% if page_title %}
+        <p>Updating <strong>{{ page_title }}</strong> requires a Wikimedia account.</p>
+    {% else %}
+        <p>Updating a dashboard requires a Wikimedia account.</p>
+    {% endif %}
+    <a class="btn btn-primary" href="{{ url_for('login', next=next) }}">Log in with Wikimedia</a>
+{% endblock %}

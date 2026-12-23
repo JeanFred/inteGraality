@@ -1,0 +1,20 @@
+.gitignore
+  h_bc010f8da910ff 86
+.mise.toml
+  h_bc010f8da910ff 10
+dev.env
+  h_bc010f8da910ff 22-25
+docker-compose.yml
+  h_bc010f8da910ff 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "98658045ba4621f10027c9bff7d18517ed17e9cb",
+  "prompts": {},
+  "humans": {
+    "h_bc010f8da910ff": {
+      "author": "Jean-Frédéric <JeanFred@users.noreply.github.com>"
+    }
+  }
+}

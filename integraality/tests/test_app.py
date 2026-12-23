@@ -1496,6 +1496,10 @@ class PagesProcessorTests(AppTests):
 
 
 class UpdateTests(PagesProcessorTests):
+    def _stream_url(self, wiki="www.wikidata.org", page=None):
+        page = page or self.page_title
+        return f"/update/stream?page={page}&wiki={wiki}"
+
     def test_update_stream_page(self):
         response = self.app.get(f"/update?page={self.page_title}&url={self.page_url}")
         self.assertEqual(response.status_code, 422)
@@ -1516,9 +1520,7 @@ class UpdateTests(PagesProcessorTests):
 
     def test_update_stream_endpoint_wiki_param(self):
         self.mock_pages_processor.return_value.process_one_page.return_value = 1.23
-        response = self.app.get(
-            f"/update/stream?page={self.page_title}&wiki=www.wikidata.org"
-        )
+        response = self.app.get(self._stream_url())
         self.assertIn("text/event-stream", response.content_type)
         self.mock_pages_processor.assert_called_once_with(self.base_url)
 
@@ -1533,9 +1535,7 @@ class UpdateTests(PagesProcessorTests):
 
     def test_update_stream_success_end_to_end(self):
         self.mock_pages_processor.return_value.process_one_page.return_value = 4.56
-        response = self.app.get(
-            f"/update/stream?page={self.page_title}&wiki=www.wikidata.org"
-        )
+        response = self.app.get(self._stream_url())
         events = self._parse_sse_events(response)
         self.assertTrue(len(events) >= 1)
         done_event = events[-1]
@@ -1546,9 +1546,7 @@ class UpdateTests(PagesProcessorTests):
         self.mock_pages_processor.return_value.process_one_page.side_effect = (
             QueryTimeoutException("Timeout", "SELECT ?x WHERE { ?x wdt:P31 wd:Q5 }")
         )
-        response = self.app.get(
-            f"/update/stream?page={self.page_title}&wiki=www.wikidata.org"
-        )
+        response = self.app.get(self._stream_url())
         events = self._parse_sse_events(response)
         error_event = events[-1]
         self.assertEqual(error_event["status"], "error")
@@ -1561,9 +1559,7 @@ class UpdateTests(PagesProcessorTests):
         self.mock_pages_processor.return_value.process_one_page.side_effect = (
             TransientServerException("503 Service Unavailable")
         )
-        response = self.app.get(
-            f"/update/stream?page={self.page_title}&wiki=www.wikidata.org"
-        )
+        response = self.app.get(self._stream_url())
         events = self._parse_sse_events(response)
         error_event = events[-1]
         self.assertEqual(error_event["status"], "error")
@@ -1575,9 +1571,7 @@ class UpdateTests(PagesProcessorTests):
         self.mock_pages_processor.return_value.process_one_page.side_effect = (
             ProcessingException("Bad config")
         )
-        response = self.app.get(
-            f"/update/stream?page={self.page_title}&wiki=www.wikidata.org"
-        )
+        response = self.app.get(self._stream_url())
         events = self._parse_sse_events(response)
         error_event = events[-1]
         self.assertEqual(error_event["status"], "error")
@@ -1589,9 +1583,7 @@ class UpdateTests(PagesProcessorTests):
         self.mock_pages_processor.return_value.process_one_page.side_effect = (
             RuntimeError("unexpected")
         )
-        response = self.app.get(
-            f"/update/stream?page={self.page_title}&wiki=www.wikidata.org"
-        )
+        response = self.app.get(self._stream_url())
         events = self._parse_sse_events(response)
         error_event = events[-1]
         self.assertEqual(error_event["status"], "error")

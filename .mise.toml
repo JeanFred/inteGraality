@@ -6,7 +6,7 @@ pre-commit = "latest"
 python.uv_venv_auto = "source"
 
 [env]
-_.file = ".env"
+_.file = [".env", "dev.secrets.env"]
 
 [tasks.test]
 description = "Run tests"

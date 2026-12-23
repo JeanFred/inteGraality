@@ -83,6 +83,7 @@ celerybeat-schedule
 
 # Environments
 .venv
+dev.secrets.env
 env/
 venv/
 ENV/

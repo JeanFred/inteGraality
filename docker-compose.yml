@@ -7,6 +7,7 @@ services:
     command: flask run --host=0.0.0.0 --debug
     env_file:
       - dev.env
+      - dev.secrets.env
     environment:
       - FLASK_APP=integraality.app
       - PYWIKIBOT_NO_USER_CONFIG=1

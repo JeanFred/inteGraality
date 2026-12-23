@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+    <div class="alert alert-danger">
+        <p>
+            The OAuth login could not be completed. This can happen if you took too long to log in, or if the login flow
+            was interrupted.
+        </p>
+        <p><a href="{{ url_for('login') }}">Try logging in again</a></p>
+        {% if already_logged_in %}
+            <p class="text-muted">Note: you appear to already be logged in.</p>
+        {% endif %}
+    </div>
+{% endblock %}

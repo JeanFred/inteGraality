@@ -1,6 +1,7 @@
 #!/usr/bin/python
 """Flask web application."""
 
+import logging
 import os
 import threading
 import traceback
@@ -8,6 +9,7 @@ from datetime import UTC, date, datetime, timedelta
 from urllib.parse import quote
 
 import pywikibot
+import toolforge
 from flask import (
     Flask,
     Response,
@@ -15,8 +17,10 @@ from flask import (
     redirect,
     render_template,
     request,
+    session,
     url_for,
 )
+from mwoauth2 import MWOAuth2Flask
 from redis import StrictRedis
 
 from .cache import RedisCache, redis_host
@@ -52,6 +56,20 @@ from .sparql_utils import (
 from .sse import run_with_sse
 
 app = Flask(__name__)
+# mwoauth2 reads app.config['OAUTH']['CLIENT_ID'] and ['CLIENT_SECRET'] automatically.
+# TOOL_OAUTH__CLIENT_ID, TOOL_OAUTH__CLIENT_SECRET, TOOL_SECRET_KEY must be set in the environment.
+app.config.from_prefixed_env("TOOL")
+if not app.config.get("SECRET_KEY"):
+    logging.getLogger(__name__).warning(
+        "SECRET_KEY not set — sessions are insecure, do not use in production"
+    )
+    app.config["SECRET_KEY"] = "dev-only-change-in-prod"  # noqa: S105
+app.config.setdefault("OAUTH", {"CLIENT_ID": "", "CLIENT_SECRET": ""})
+oauth = MWOAuth2Flask(
+    host="https://meta.wikimedia.org",
+    user_agent=toolforge.set_user_agent("integraality"),
+    app=app,
+)
 
 # Analytics is opt-in via ANALYTICS_ENABLED (set in the Toolforge deploy), not
 # inferred from other env vars — so CI, review deploys, or prod-like local runs
@@ -246,6 +264,51 @@ def abbreviate_filter(value):
             truncated = int(value / threshold * 10) / 10
             return f"{truncated:.1f}".rstrip("0").rstrip(".") + suffix
     return str(value)
+
+
+@app.route("/login")
+@no_analytics
+def login():
+    next_param = request.args.get("next", "")
+    session["oauth_next"] = (
+        next_param
+        if next_param.startswith("/") and not next_param.startswith("//")
+        else url_for("index")
+    )
+    return redirect(oauth.authorization_url())
+
+
+@app.route("/oauth/callback")
+@no_analytics
+def oauth_callback():
+    try:
+        oauth.fetch_token()
+    except Exception:
+        app.logger.exception("OAuth callback failed")
+        return render_template(
+            "oauth_callback_error.html",
+            already_logged_in=oauth.has_access_token(),
+        ), 400
+    session.permanent = True
+    profile = oauth.profile()
+    if profile is not None:
+        session["wiki_username"] = profile["username"]
+    else:
+        app.logger.warning("OAuth login succeeded but profile() returned None")
+    next_url = session.pop("oauth_next", url_for("index"))
+    return redirect(next_url)
+
+
+@app.route("/logout")
+@no_analytics
+def logout():
+    try:
+        oauth.pop_access_token()
+    except KeyError:
+        pass
+    session.pop("wiki_username", None)
+    session.permanent = False
+    return redirect(url_for("index"))
 
 
 @app.route("/healthz")

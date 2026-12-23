@@ -1601,6 +1601,101 @@ class UpdateTests(PagesProcessorTests):
         self.assertIn("traceback", error_event)
 
 
+class OAuthRoutesTests(AppTests):
+    def setUp(self):
+        super().setUp()
+        patcher_auth_url = patch(
+            "integraality.app.oauth.authorization_url",
+            return_value="https://meta.wikimedia.org/w/rest.php/oauth2/authorize?state=x",
+        )
+        patcher_auth_url.start()
+        self.addCleanup(patcher_auth_url.stop)
+
+    def test_login_redirects_to_authorization_url(self):
+        response = self.app.get("/login")
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("meta.wikimedia.org", response.headers["Location"])
+
+    def test_login_stores_local_next_in_session(self):
+        self.app.get("/login?next=/update?page=Foo")
+        with self.app.session_transaction() as sess:
+            self.assertEqual(sess.get("oauth_next"), "/update?page=Foo")
+
+    def test_login_ignores_external_next(self):
+        self.app.get("/login?next=https://phishing.example.com")
+        with self.app.session_transaction() as sess:
+            self.assertNotEqual(sess.get("oauth_next"), "https://phishing.example.com")
+
+    def test_login_ignores_protocol_relative_next(self):
+        self.app.get("/login?next=//evil.com")
+        with self.app.session_transaction() as sess:
+            self.assertNotEqual(sess.get("oauth_next"), "//evil.com")
+
+    def test_logout_redirects_to_index(self):
+        patcher = patch("integraality.app.oauth.pop_access_token")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        response = self.app.get("/logout")
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/", response.headers["Location"])
+
+    def test_oauth_callback_error_returns_400(self):
+        with (
+            patch("integraality.app.oauth.fetch_token", side_effect=KeyError("state")),
+            patch("integraality.app.oauth.has_access_token", return_value=False),
+        ):
+            response = self.app.get("/oauth/callback")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(
+            "OAuth login could not be completed", response.get_data(as_text=True)
+        )
+
+    def test_oauth_callback_success_redirects(self):
+        with (
+            patch("integraality.app.oauth.fetch_token"),
+            patch(
+                "integraality.app.oauth.profile",
+                return_value={
+                    "username": "TestUser",
+                    "sub": 1,
+                    "blocked": False,
+                    "rights": [],
+                    "grants": [],
+                    "editcount": 0,
+                },
+            ),
+        ):
+            response = self.app.get("/oauth/callback")
+        self.assertEqual(response.status_code, 302)
+
+    def test_oauth_callback_stores_username(self):
+        with (
+            patch("integraality.app.oauth.fetch_token"),
+            patch(
+                "integraality.app.oauth.profile",
+                return_value={
+                    "username": "TestUser",
+                    "sub": 1,
+                    "blocked": False,
+                    "rights": [],
+                    "grants": [],
+                    "editcount": 0,
+                },
+            ),
+        ):
+            self.app.get("/oauth/callback")
+        with self.app.session_transaction() as sess:
+            self.assertEqual(sess.get("wiki_username"), "TestUser")
+
+    def test_oauth_callback_profile_none_still_redirects(self):
+        with (
+            patch("integraality.app.oauth.fetch_token"),
+            patch("integraality.app.oauth.profile", return_value=None),
+        ):
+            response = self.app.get("/oauth/callback")
+        self.assertEqual(response.status_code, 302)
+
+
 class QueriesTests(PagesProcessorTests):
     def setUp(self):
         super().setUp()
